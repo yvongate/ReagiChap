@@ -1,0 +1,6 @@
+model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo',
+  temperature: 0.75,          // ⬇️ Plus contrôlé pour rester court
+  top_p: 0.85,               // ⬇️ Plus déterministe
+  frequency_penalty: 0.9,    // ⬆️ Maximum pour éviter répétitions
+  presence_penalty: 0.8,     // ⬆️ Force à aller droit au but
+  max_tokens: 50,  

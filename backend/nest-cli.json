@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "assets": [
+      {
+        "include": "ai/prompts/*.txt",
+        "outDir": "dist"
+      },
+      {
+        "include": "ai/params/*.txt",
+        "outDir": "dist"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "linkedin-ai-comments-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Extension Chrome pour générer des commentaires LinkedIn avec l'IA",
+  "scripts": {
+    "test:prompts": "node test-prompts.js",
+    "dev": "pnpm --parallel -r dev",
+    "build": "pnpm -r build"
+  },
+  "keywords": [
+    "linkedin",
+    "chrome-extension",
+    "ai",
+    "saas"
+  ],
+  "author": "",
+  "license": "MIT"
+}

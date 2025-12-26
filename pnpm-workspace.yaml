@@ -1,0 +1,7 @@
+packages:
+  - backend
+  - front_web
+  - front_extension
+
+onlyBuiltDependencies:
+  - esbuild
