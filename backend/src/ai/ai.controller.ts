@@ -1,23 +1,24 @@
-import { Controller, Post, Body, HttpException, HttpStatus } from '@nestjs/common';
+import { Controller, Post, Get, Body, HttpException, HttpStatus, UseGuards, Request } from '@nestjs/common';
 import { AiService, CommentMode } from './ai.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 interface GenerateCommentsDto {
   postContent: string;
   isRegeneration?: boolean;
-  userId?: string; // Temporaire, sera remplacé par JWT token
 }
 
-@Controller('api/comments')
+@Controller('api')
 export class AiController {
   constructor(
     private readonly aiService: AiService,
     private readonly prisma: PrismaService,
   ) {}
 
-  @Post('generate')
-  async generateComments(@Body() body: GenerateCommentsDto) {
-    const { postContent, isRegeneration = false, userId } = body;
+  @Post('comments/generate')
+  @UseGuards(JwtAuthGuard) // Protection par JWT
+  async generateComments(@Body() body: GenerateCommentsDto, @Request() req) {
+    const { postContent, isRegeneration = false } = body;
 
     if (!postContent) {
       throw new HttpException(
@@ -26,17 +27,16 @@ export class AiController {
       );
     }
 
+    // Extraire l'userId du JWT token
+    const userId = req.user.sub; // 'sub' contient l'ID utilisateur
+    console.log(`👤 User ID (from JWT): ${userId}`);
+
     // Logger pour tracking
     console.log(
       isRegeneration
         ? '🔄 Régénération de commentaires demandée'
         : '🧠 Génération de commentaires demandée',
     );
-
-    // TEMPORAIRE: userId pour les tests (sera remplacé par JWT)
-    // Pour tester, créez d'abord un user dans la BDD
-    const testUserId = userId || 'test-user-id';
-    console.log(`👤 User ID (temporaire): ${testUserId}`);
 
     try {
       // ========================================
@@ -45,21 +45,21 @@ export class AiController {
 
       // Récupérer l'usage de l'utilisateur
       let usage = await this.prisma.usage.findUnique({
-        where: { userId: testUserId },
+        where: { userId },
       });
 
-      // Si l'utilisateur n'a pas encore d'usage, le créer (pour les tests)
+      // Si l'utilisateur n'a pas encore d'usage, le créer
       if (!usage) {
-        console.log('⚠️  Usage inexistant, création automatique (mode DEV)');
+        console.log('⚠️  Usage inexistant, création automatique');
 
         // Vérifier si l'user existe
         const user = await this.prisma.user.findUnique({
-          where: { id: testUserId },
+          where: { id: userId },
         });
 
         if (!user) {
           throw new HttpException(
-            'Utilisateur non trouvé. Créez d\'abord un utilisateur dans la BDD.',
+            'Utilisateur non trouvé',
             HttpStatus.UNAUTHORIZED,
           );
         }
@@ -67,7 +67,7 @@ export class AiController {
         // Créer l'usage
         usage = await this.prisma.usage.create({
           data: {
-            userId: testUserId,
+            userId: userId,
             commentsUsed: 0,
             regenerationsUsed: 0,
             commentsQuota: user.plan === 'pro' ? 1000 : 10,
@@ -123,13 +123,13 @@ export class AiController {
 
       if (isRegeneration) {
         await this.prisma.usage.update({
-          where: { userId: testUserId },
+          where: { userId: userId },
           data: { regenerationsUsed: { increment: 1 } },
         });
         console.log('✅ Régénération réussie - Compteur incrémenté');
       } else {
         await this.prisma.usage.update({
-          where: { userId: testUserId },
+          where: { userId: userId },
           data: { commentsUsed: { increment: 1 } },
         });
         console.log('✅ Génération réussie - Compteur incrémenté');
@@ -137,8 +137,15 @@ export class AiController {
 
       // Retourner les suggestions avec les infos de quota
       const updatedUsage = await this.prisma.usage.findUnique({
-        where: { userId: testUserId },
+        where: { userId: userId },
       });
+
+      if (!updatedUsage) {
+        throw new HttpException(
+          'Usage data not found',
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
 
       return {
         suggestions,
@@ -158,6 +165,46 @@ export class AiController {
       // Sinon, wrapper dans une HttpException
       throw new HttpException(
         error.message || 'Failed to generate comments',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  @Get('quota')
+  @UseGuards(JwtAuthGuard) // Protection par JWT
+  async getQuota(@Request() req) {
+    try {
+      // Extraire l'userId du JWT token
+      const userId = req.user.sub;
+      console.log(`📊 Récupération des quotas pour l'utilisateur: ${userId}`);
+
+      // Récupérer l'usage de l'utilisateur
+      const usage = await this.prisma.usage.findUnique({
+        where: { userId },
+      });
+
+      if (!usage) {
+        throw new HttpException(
+          'Usage data not found',
+          HttpStatus.NOT_FOUND,
+        );
+      }
+
+      return {
+        quota: {
+          commentsUsed: usage.commentsUsed,
+          commentsQuota: usage.commentsQuota,
+          regenerationsUsed: usage.regenerationsUsed,
+          regenerationsQuota: usage.regenerationsQuota,
+        },
+      };
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      throw new HttpException(
+        error.message || 'Failed to get quota',
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }

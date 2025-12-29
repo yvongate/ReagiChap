@@ -4,18 +4,33 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Active CORS pour permettre à l'extension Chrome de communiquer
+  // Configuration CORS dynamique selon l'environnement
+  const allowedOrigins = [
+    /^chrome-extension:\/\//,  // Toutes les extensions Chrome
+  ];
+
+  // Ajouter les URLs frontend selon l'environnement
+  if (process.env.FRONTEND_URL) {
+    allowedOrigins.push(process.env.FRONTEND_URL);
+  }
+
+  // En développement, ajouter localhost
+  if (process.env.NODE_ENV !== 'production') {
+    allowedOrigins.push('http://localhost:3000');
+    allowedOrigins.push('http://localhost:5173');
+  }
+
   app.enableCors({
-    origin: [
-      /^chrome-extension:\/\//,  // Toutes les extensions Chrome
-      'http://localhost:3000',    // Frontend local si besoin
-      'http://localhost:5173',    // Vite dev server
-    ],
+    origin: allowedOrigins,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     credentials: true,
   });
 
-  await app.listen(process.env.PORT ?? 3000);
-  console.log(`🚀 Server running on: http://localhost:${process.env.PORT ?? 3000}`);
+  const port = process.env.PORT ?? 3000;
+  await app.listen(port);
+
+  console.log(`🚀 Server running on port: ${port}`);
+  console.log(`📡 Environment: ${process.env.NODE_ENV ?? 'development'}`);
+  console.log(`🔗 CORS enabled for:`, allowedOrigins);
 }
 bootstrap();
