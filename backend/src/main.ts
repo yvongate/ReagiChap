@@ -5,7 +5,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // Configuration CORS dynamique selon l'environnement
-  const allowedOrigins = [
+  const allowedOrigins: (string | RegExp)[] = [
     /^chrome-extension:\/\//,  // Toutes les extensions Chrome
   ];
 
