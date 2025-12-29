@@ -41,3 +41,5 @@ linkedin-chatgpt-extension-main/
 *.pyc
 __pycache__/
 
+
+.vercel
