@@ -1,7 +1,0 @@
-{
-  "buildCommand": "cd .. && pnpm install && cd front_web && pnpm run build",
-  "devCommand": "pnpm run dev",
-  "installCommand": "cd .. && pnpm install --filter=front_web...",
-  "framework": "nextjs",
-  "outputDirectory": ".next"
-}

@@ -30,7 +30,12 @@
       "Bash(del prisma.config.ts)",
       "Bash(if not exist front_extensionpublicicons mkdir front_extensionpublicicons)",
       "Bash(copy front_extensionicon*.png front_extensionpublicicons)",
-      "Bash(timeout /t 20 /nobreak)"
+      "Bash(timeout /t 20 /nobreak)",
+      "Bash(npm install)",
+      "Bash(npm run build:*)",
+      "Bash(if exist node_modules rmdir /s /q node_modules)",
+      "Bash(if exist package-lock.json del package-lock.json)",
+      "Bash(npm install:*)"
     ]
   }
 }
