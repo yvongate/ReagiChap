@@ -13,7 +13,24 @@
       "Bash(git init:*)",
       "Bash(git add:*)",
       "Bash(git rm:*)",
-      "Bash(if exist .git rmdir /s /q .git)"
+      "Bash(if exist .git rmdir /s /q .git)",
+      "Bash(cat:*)",
+      "Bash(test:*)",
+      "Bash(npx shadcn@latest init -d)",
+      "Bash(pnpm add:*)",
+      "Bash(npx shadcn@latest add:*)",
+      "WebFetch(domain:21st.dev)",
+      "Bash(curl:*)",
+      "Bash(findstr:*)",
+      "Bash(pnpm run start:dev:*)",
+      "Bash(timeout /t 5 /nobreak)",
+      "Bash(pnpm prisma generate:*)",
+      "Bash(ping:*)",
+      "Bash(pnpm remove:*)",
+      "Bash(del prisma.config.ts)",
+      "Bash(if not exist front_extensionpublicicons mkdir front_extensionpublicicons)",
+      "Bash(copy front_extensionicon*.png front_extensionpublicicons)",
+      "Bash(timeout /t 20 /nobreak)"
     ]
   }
 }

@@ -13,18 +13,41 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ postContent: request.postContent }),
+      body: JSON.stringify({
+        postContent: request.postContent,
+        isRegeneration: request.isRegeneration || false
+      }),
     })
-      .then(response => {
+      .then(async response => {
         console.log('📡 Réponse backend:', response.status);
+
+        // Si erreur de quota (403)
+        if (response.status === 403) {
+          const errorData = await response.json();
+          console.error('⛔ Quota atteint:', errorData);
+          sendResponse({
+            error: errorData.message || 'Quota atteint',
+            quotaExceeded: true,
+            quotaType: errorData.type,
+            quota: errorData.quota,
+          });
+          return;
+        }
+
         if (!response.ok) {
           throw new Error(`Backend error: ${response.status}`);
         }
         return response.json();
       })
       .then(data => {
+        if (!data) return; // Si quota exceeded, data est undefined
+
         console.log('✅ Suggestions générées:', data.suggestions.length);
-        sendResponse({ suggestions: data.suggestions });
+        console.log('📊 Quota restant:', data.quota);
+        sendResponse({
+          suggestions: data.suggestions,
+          quota: data.quota,
+        });
       })
       .catch(error => {
         console.error('❌ Erreur backend:', error);

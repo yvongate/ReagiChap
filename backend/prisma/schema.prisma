@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// MODÈLES REAGICHAP - AUTHENTIFICATION LINKEDIN
+// ============================================
+
+// Utilisateur connecté via LinkedIn OAuth
+model User {
+  id          String   @id @default(uuid())
+
+  // LinkedIn OAuth (1 compte LinkedIn = 1 compte Reagichap)
+  linkedinId  String   @unique // ID LinkedIn unique
+  email       String   @unique
+  name        String?
+  picture     String?  // Photo de profil LinkedIn
+
+  // Plan & Abonnement
+  plan        String   @default("free") // "free" ou "pro"
+
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  comments    Comment[]
+  usage       Usage?
+
+  @@map("users")
+}
+
+// Gestion des quotas mensuels
+model Usage {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Compteurs mensuels (reset chaque 1er du mois)
+  commentsUsed        Int      @default(0)
+  regenerationsUsed   Int      @default(0)
+
+  // Quotas selon le plan
+  commentsQuota       Int      @default(10)    // 10 pour free, 1000 pour pro
+  regenerationsQuota  Int      @default(10)    // 10 pour free, 1000 pour pro
+
+  // Reset mensuel automatique
+  lastResetAt         DateTime @default(now())
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@map("usage")
+}
+
+// Historique des commentaires générés
+model Comment {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postUrl   String   // URL du post LinkedIn
+  type      String   // "normal", "question", "punchy"
+  content   String   @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@map("comments")
+  @@index([userId])
+  @@index([createdAt])
+}

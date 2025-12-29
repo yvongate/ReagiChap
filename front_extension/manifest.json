@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "LinkedIn AI Comments Generator",
+  "name": "Reagichap",
   "version": "1.0.0",
-  "description": "Générez des commentaires LinkedIn intelligents avec l'IA",
+  "description": "Générez des commentaires LinkedIn humains - Reagichap",
   "permissions": ["storage"],
   "background": {
     "service_worker": "background.js"

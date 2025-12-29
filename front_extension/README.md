@@ -1,4 +1,4 @@
-# LinkedIn AI Comments - Extension Chrome ✅
+# Reagichap - Extension Chrome ✅
 
 Extension Chrome qui génère des commentaires LinkedIn intelligents avec l'IA.
 
@@ -33,7 +33,7 @@ Cette extension utilise une approche **simple et fiable** sans framework complex
 3. **Tester sur LinkedIn** :
    ```
    1. Aller sur https://www.linkedin.com/feed/
-   2. Console (F12) → Voir "🚀 LinkedIn AI Comments extension loaded"
+   2. Console (F12) → Voir "🚀 Reagichap extension loaded"
    3. Cliquer "Commenter" sous un post
    4. Le bouton Brain orange 🧠 apparaît (32x32px)
    5. Cliquer → 3 suggestions s'affichent
@@ -95,7 +95,7 @@ editor.focus();
 
 ### Console logs attendus
 ```
-🚀 LinkedIn AI Comments extension loaded
+🚀 Reagichap extension loaded
 ✅ Extension initialisée et observateur démarré
 ✅ Ajout du bouton AI dans une zone de commentaire
 ✅ Bouton inséré dans la toolbar

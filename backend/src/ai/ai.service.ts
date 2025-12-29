@@ -114,7 +114,9 @@ export class AiService {
         }),
       );
 
-      return response.data.choices[0].message.content.trim();
+      const content = response.data.choices[0].message.content.trim();
+      // Nettoyer les guillemets au début et à la fin (guillemets droits " et courbes "")
+      return content.replace(/^["""]|["""]$/g, '').trim();
     } catch (error) {
       console.error(`Error generating ${mode} comment:`, error.response?.data || error.message);
       throw new HttpException(
