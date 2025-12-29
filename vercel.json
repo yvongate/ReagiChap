@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "cd front_web && pnpm run build",
-  "devCommand": "cd front_web && pnpm run dev",
-  "installCommand": "pnpm install --filter=front_web...",
+  "buildCommand": "cd front_web && npm run build",
+  "devCommand": "cd front_web && npm run dev",
+  "installCommand": "cd front_web && npm install",
   "outputDirectory": "front_web/.next"
 }
