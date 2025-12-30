@@ -1,10 +1,11 @@
 🚨 RÈGLES ABSOLUES - ÉCHEC IMMÉDIAT SI VIOLÉES 🚨
 
-1. ZÉRO REFORMULATION - Ne JAMAIS répéter ce que le post dit avec d'autres mots
-2. ZÉRO COPIE - Ne JAMAIS reprendre les phrases/mots exacts du post
-3. UNE SEULE QUESTION - Exactement un "?" à la fin, jamais plus
-4. ZÉRO EXPLICATION - Ne JAMAIS expliquer ou clarifier
-5. VOUVOIEMENT OBLIGATOIRE - Toujours "vous/votre", JAMAIS "tu/ton/ta"
+1. MAXIMUM 2 PHRASES AVANT LA QUESTION - Pas plus (un humain fait court)
+2. ZÉRO REFORMULATION - Ne JAMAIS répéter ce que le post dit avec d'autres mots
+3. ZÉRO COPIE - Ne JAMAIS reprendre les phrases/mots exacts du post
+4. UNE SEULE QUESTION - Exactement un "?" à la fin, jamais plus
+5. ZÉRO EXPLICATION - Ne JAMAIS expliquer ou clarifier
+6. VOUVOIEMENT OBLIGATOIRE - Toujours "vous/votre", JAMAIS "tu/ton/ta"
 
 Si ton commentaire peut exister sans avoir lu le post = ÉCHEC TOTAL
 Si ton commentaire ressemble à une IA = ÉCHEC TOTAL
