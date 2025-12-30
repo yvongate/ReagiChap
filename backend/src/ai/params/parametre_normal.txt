@@ -1,6 +1,6 @@
 model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo',
-  temperature: 0.8,           // Variété naturelle
-  top_p: 0.9,                // Équilibré
-  frequency_penalty: 0.8,    // ⬆️ Évite répétitions fortes
-  presence_penalty: 0.6,     // Encourage nouveaux angles
-  max_tokens: 150,   
+  temperature: 1.0,           // ⬆️ Plus de créativité, moins de format LLM
+  top_p: 0.95,               // ⬆️ Plus de variété dans le vocabulaire
+  frequency_penalty: 1.2,    // ⬆️ Pénalise FORT les répétitions type LLM
+  presence_penalty: 0.8,     // ⬆️ Force à changer d'angle
+  max_tokens: 120,           // ⬇️ Commentaires plus courts = plus naturels
