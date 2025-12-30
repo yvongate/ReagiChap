@@ -25,7 +25,7 @@ model User {
   picture     String?  // Photo de profil LinkedIn
 
   // Plan & Abonnement
-  plan        String   @default("free") // "free" ou "pro"
+  plan        String   @default("beta") // "beta", "free" ou "pro"
 
   // Timestamps
   createdAt   DateTime @default(now())
@@ -49,8 +49,8 @@ model Usage {
   regenerationsUsed   Int      @default(0)
 
   // Quotas selon le plan
-  commentsQuota       Int      @default(10)    // 10 pour free, 1000 pour pro
-  regenerationsQuota  Int      @default(10)    // 10 pour free, 1000 pour pro
+  commentsQuota       Int      @default(450)   // 450 pour beta (15/jour), 10 pour free, 3000 pour pro
+  regenerationsQuota  Int      @default(450)   // 450 pour beta (15/jour), 10 pour free, 3000 pour pro
 
   // Reset mensuel automatique
   lastResetAt         DateTime @default(now())

@@ -10,7 +10,7 @@ const quotaInfo = document.getElementById('quota-info');
 const statusMessage = document.getElementById('status-message');
 
 // Constantes
-const BACKEND_URL = 'https://reagichap-backend.onrender.com';
+const BACKEND_URL = 'https://api.reagichap.app';
 
 // Initialisation au chargement de la popup
 document.addEventListener('DOMContentLoaded', async () => {

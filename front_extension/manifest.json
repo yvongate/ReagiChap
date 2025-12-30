@@ -10,7 +10,8 @@
   "content_scripts": [
     {
       "matches": ["https://www.linkedin.com/*"],
-      "js": ["content.js"]
+      "js": ["content.js"],
+      "css": ["content.css"]
     }
   ],
   "action": {
@@ -29,7 +30,8 @@
   "externally_connectable": {
     "matches": [
       "http://localhost:3000/*",
-      "https://reagichap-backend.onrender.com/*"
+      "https://api.reagichap.app/*",
+      "https://reagichap.app/*"
     ]
   }
 }

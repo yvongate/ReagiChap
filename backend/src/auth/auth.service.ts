@@ -107,7 +107,7 @@ export class AuthService {
           email,
           name,
           picture,
-          plan: 'free', // Plan gratuit par défaut
+          plan: 'beta', // Plan Beta gratuit par défaut (phase de lancement)
         },
       });
 
@@ -117,8 +117,8 @@ export class AuthService {
           userId: user.id,
           commentsUsed: 0,
           regenerationsUsed: 0,
-          commentsQuota: 10, // Plan free
-          regenerationsQuota: 10, // Plan free
+          commentsQuota: 450, // Plan beta: 15/jour * 30 jours
+          regenerationsQuota: 450, // Plan beta: 15/jour * 30 jours
         },
       });
     }

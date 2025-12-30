@@ -66,7 +66,7 @@ export default function TermsPage() {
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">7. Contact</h2>
           <p className="text-gray-700">
-            Email : <a href="mailto:support@reagichap.com" className="text-blue-600 hover:underline">support@reagichap.com</a>
+            Email : <a href="mailto:Kouahoyvonmail@gmail.com" className="text-blue-600 hover:underline">Kouahoyvonmail@gmail.com</a>
           </p>
         </section>
       </div>

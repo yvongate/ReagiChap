@@ -66,7 +66,7 @@ export default function FAQsTwo() {
                     <p className="text-muted-foreground mt-6 px-8">
                         Vous avez d'autres questions ? Contactez notre{' '}
                         <Link
-                            href="https://wa.me/002250777021954"
+                            href="https://wa.me/2250777021954"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-blue-600 font-medium hover:underline">

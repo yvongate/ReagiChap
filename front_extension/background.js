@@ -1,13 +1,13 @@
 console.log('🔧 Background script loaded');
 
-const BACKEND_URL = 'https://reagichap-backend.onrender.com';
+const BACKEND_URL = 'https://api.reagichap.app';
 
 // Détecter l'installation de l'extension
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
     // Première installation → Ouvrir la page de bienvenue
     chrome.tabs.create({
-      url: 'https://reagichap.vercel.app/bienvenue'
+      url: 'https://reagichap.app/bienvenue'
     });
 
     // Ajouter un badge pour attirer l'attention
