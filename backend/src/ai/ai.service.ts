@@ -94,7 +94,7 @@ export class AiService {
         },
         {
           role: 'user',
-          content: `Voici le post LinkedIn :\n\n${postContent}\n\nGénère un commentaire.`,
+          content: `Post LinkedIn:\n${postContent}\n\n⚠️ INTERDIT DE COPIER: Ne reprends AUCUNE phrase du post. Utilise ton propre vocabulaire.\nGénère un commentaire naturel.`,
         },
       ],
       temperature: params.temperature,
