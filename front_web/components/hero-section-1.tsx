@@ -126,7 +126,7 @@ export function HeroSection() {
                                             asChild
                                             size="lg"
                                             className="rounded-xl px-8 text-base bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700">
-                                            <Link href="#link">
+                                            <Link href="https://chromewebstore.google.com/detail/reagichap/gnaaogmhojinmingeojkhjhbmilnophj">
                                                 <span className="text-nowrap">Installer Reagichap</span>
                                             </Link>
                                         </Button>
@@ -216,7 +216,7 @@ const HeroHeader = () => {
                                     asChild
                                     size="sm"
                                     className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700">
-                                    <Link href="#">
+                                    <Link href="https://chromewebstore.google.com/detail/reagichap/gnaaogmhojinmingeojkhjhbmilnophj">
                                         <span>Installer Reagichap</span>
                                     </Link>
                                 </Button>

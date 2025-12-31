@@ -44,15 +44,15 @@ model Usage {
   userId              String   @unique
   user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // Compteurs mensuels (reset chaque 1er du mois)
+  // Compteurs quotidiens (reset chaque jour à minuit)
   commentsUsed        Int      @default(0)
   regenerationsUsed   Int      @default(0)
 
   // Quotas selon le plan
-  commentsQuota       Int      @default(450)   // 450 pour beta (15/jour), 10 pour free, 3000 pour pro
-  regenerationsQuota  Int      @default(450)   // 450 pour beta (15/jour), 10 pour free, 3000 pour pro
+  commentsQuota       Int      @default(10)   // 10 pour beta (quotidien)
+  regenerationsQuota  Int      @default(10)   // 10 pour beta (quotidien)
 
-  // Reset mensuel automatique
+  // Reset quotidien automatique
   lastResetAt         DateTime @default(now())
 
   createdAt           DateTime @default(now())

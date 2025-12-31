@@ -15,6 +15,39 @@ export class AiController {
     private readonly prisma: PrismaService,
   ) {}
 
+  /**
+   * Vérifie si les quotas doivent être resetés (nouveau jour)
+   * Reset automatique à minuit
+   */
+  private async checkAndResetDailyQuota(usage: any): Promise<any> {
+    const now = new Date();
+    const lastReset = new Date(usage.lastResetAt);
+
+    // Vérifier si on est un nouveau jour
+    const isSameDay =
+      now.getFullYear() === lastReset.getFullYear() &&
+      now.getMonth() === lastReset.getMonth() &&
+      now.getDate() === lastReset.getDate();
+
+    if (!isSameDay) {
+      console.log('🔄 Nouveau jour détecté - Reset des quotas quotidiens');
+
+      // Reset les compteurs
+      const updated = await this.prisma.usage.update({
+        where: { userId: usage.userId },
+        data: {
+          commentsUsed: 0,
+          regenerationsUsed: 0,
+          lastResetAt: now,
+        },
+      });
+
+      return updated;
+    }
+
+    return usage;
+  }
+
   @Post('comments/generate')
   @UseGuards(JwtAuthGuard) // Protection par JWT
   async generateComments(@Body() body: GenerateCommentsDto, @Request() req) {
@@ -75,6 +108,9 @@ export class AiController {
           },
         });
       }
+
+      // Vérifier et reset les quotas si on est un nouveau jour
+      usage = await this.checkAndResetDailyQuota(usage);
 
       // Vérifier le quota selon le type de génération
       if (isRegeneration) {
@@ -179,7 +215,7 @@ export class AiController {
       console.log(`📊 Récupération des quotas pour l'utilisateur: ${userId}`);
 
       // Récupérer l'usage de l'utilisateur
-      const usage = await this.prisma.usage.findUnique({
+      let usage = await this.prisma.usage.findUnique({
         where: { userId },
       });
 
@@ -189,6 +225,9 @@ export class AiController {
           HttpStatus.NOT_FOUND,
         );
       }
+
+      // Vérifier et reset les quotas si on est un nouveau jour
+      usage = await this.checkAndResetDailyQuota(usage);
 
       return {
         quota: {

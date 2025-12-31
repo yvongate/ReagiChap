@@ -5,9 +5,10 @@ const BACKEND_URL = 'https://api.reagichap.app';
 // Détecter l'installation de l'extension
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
-    // Première installation → Ouvrir la page de bienvenue
+    // Première installation → Ouvrir directement l'authentification LinkedIn
+    const extensionId = chrome.runtime.id;
     chrome.tabs.create({
-      url: 'https://reagichap.app/bienvenue'
+      url: `${BACKEND_URL}/auth/linkedin?extension_id=${extensionId}`
     });
 
     // Ajouter un badge pour attirer l'attention

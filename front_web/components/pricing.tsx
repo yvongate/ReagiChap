@@ -80,7 +80,7 @@ export default function Pricing() {
                                 <Button
                                     asChild
                                     className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
-                                    <Link href="https://chromewebstore.google.com/detail/reagichap">Installer Reagichap</Link>
+                                    <Link href="https://chromewebstore.google.com/detail/reagichap/gnaaogmhojinmingeojkhjhbmilnophj">Installer Reagichap</Link>
                                 </Button>
                             </CardFooter>
                         </div>
