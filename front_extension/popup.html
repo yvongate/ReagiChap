@@ -6,7 +6,7 @@
   <title>Reagichap</title>
   <style>
     body {
-      width: 320px;
+      width: 300px;
       padding: 20px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       margin: 0;
@@ -24,135 +24,6 @@
       line-height: 1.5;
       color: #666;
       margin: 0 0 15px 0;
-    }
-
-    .auth-container {
-      margin-bottom: 15px;
-    }
-
-    .login-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 12px;
-      background: #0073b1;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.3s;
-    }
-
-    .login-btn:hover {
-      background: #005885;
-    }
-
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      background: #f5f5f5;
-      border-radius: 6px;
-      margin-bottom: 10px;
-    }
-
-    .user-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #0073b1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-weight: 600;
-      font-size: 16px;
-    }
-
-    .user-avatar img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .user-details {
-      flex: 1;
-    }
-
-    .user-name {
-      font-weight: 600;
-      font-size: 14px;
-      color: #333;
-      margin: 0;
-    }
-
-    .user-plan {
-      font-size: 12px;
-      color: #666;
-      margin: 2px 0 0 0;
-    }
-
-    .plan-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      background: #ffd700;
-      color: #333;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .plan-badge.free {
-      background: #e0e0e0;
-    }
-
-    .logout-btn {
-      padding: 6px 12px;
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .logout-btn:hover {
-      background: #f5f5f5;
-      border-color: #999;
-    }
-
-    .quota-info {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
-    .quota-card {
-      padding: 10px;
-      background: #fff;
-      border: 1px solid #e0e0e0;
-      border-radius: 6px;
-      text-align: center;
-    }
-
-    .quota-label {
-      font-size: 11px;
-      color: #666;
-      margin-bottom: 5px;
-    }
-
-    .quota-value {
-      font-size: 18px;
-      font-weight: 700;
-      color: #0073b1;
     }
 
     .status {
@@ -175,82 +46,28 @@
       font-size: 12px;
       color: #999;
     }
-
-    .hidden {
-      display: none !important;
-    }
   </style>
 </head>
 <body>
   <h1>Reagichap</h1>
   <p>Réagissez intelligemment sur LinkedIn avec des commentaires générés par IA.</p>
 
-  <!-- Section non connecté -->
-  <div id="logged-out" class="auth-container">
-    <button id="login-btn" class="login-btn">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"></path>
-      </svg>
-      Se connecter avec LinkedIn
-    </button>
-
-    <!-- TEMPORAIRE: Bouton test pour Chrome Web Store review - À RETIRER après validation -->
-    <button id="test-login-btn" class="login-btn" style="background: #f59e0b; margin-top: 10px;">
-      🔍 Connexion Test (Chrome Review)
-    </button>
-    <!-- FIN TEMPORAIRE -->
-
-    <p style="font-size: 12px; text-align: center; color: #999; margin-top: 10px;">
-      Connectez-vous pour utiliser Reagichap
-    </p>
-  </div>
-
-  <!-- Section connecté -->
-  <div id="logged-in" class="auth-container hidden">
-    <div class="user-info">
-      <div class="user-avatar" id="user-avatar">
-        <!-- Avatar sera inséré par JS -->
-      </div>
-      <div class="user-details">
-        <p class="user-name" id="user-name">-</p>
-        <p class="user-plan">
-          Plan: <span class="plan-badge" id="user-plan">FREE</span>
-        </p>
-      </div>
-      <button id="logout-btn" class="logout-btn">
-        Déconnexion
-      </button>
-    </div>
-
-    <div class="quota-info" id="quota-info" class="hidden">
-      <div class="quota-card">
-        <div class="quota-label">Commentaires</div>
-        <div class="quota-value">
-          <span id="comments-used">0</span>/<span id="comments-quota">10</span>
-        </div>
-      </div>
-      <div class="quota-card">
-        <div class="quota-label">Régénérations</div>
-        <div class="quota-value">
-          <span id="regen-used">0</span>/<span id="regen-quota">10</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="status" id="status-message">
+  <div class="status">
     ✅ Extension active
   </div>
 
   <div class="info">
     <strong>Comment utiliser :</strong><br>
-    1. Connectez-vous avec LinkedIn<br>
-    2. Allez sur LinkedIn<br>
-    3. Cliquez sur "Commenter" sous un post<br>
-    4. Cliquez sur le bouton 🧠 orange<br>
-    5. Sélectionnez une suggestion
+    1. Allez sur LinkedIn<br>
+    2. Cliquez sur "Commenter" sous un post<br>
+    3. Cliquez sur le bouton 🧠 orange<br>
+    4. Sélectionnez une suggestion
   </div>
 
-  <script src="popup.js"></script>
+  <div class="info" style="margin-top: 10px;">
+    <strong>Important :</strong><br>
+    Le backend doit être démarré sur<br>
+    <code>http://localhost:3000</code>
+  </div>
 </body>
 </html>
