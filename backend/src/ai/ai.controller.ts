@@ -112,6 +112,13 @@ export class AiController {
       // Vérifier et reset les quotas si on est un nouveau jour
       usage = await this.checkAndResetDailyQuota(usage);
 
+      if (!usage) {
+        throw new HttpException(
+          'Usage data not found after reset',
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+
       // Vérifier le quota selon le type de génération
       if (isRegeneration) {
         // Vérifier quota régénération
@@ -228,6 +235,13 @@ export class AiController {
 
       // Vérifier et reset les quotas si on est un nouveau jour
       usage = await this.checkAndResetDailyQuota(usage);
+
+      if (!usage) {
+        throw new HttpException(
+          'Usage data not found after reset',
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
 
       return {
         quota: {
