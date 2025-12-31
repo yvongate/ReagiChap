@@ -12,7 +12,12 @@ export default function Pricing() {
                     <p className="text-slate-600">Commencez gratuitement et passez à un forfait premium pour développer votre réseau sans limites</p>
                 </div>
 
-                <div className="mt-8 grid gap-6 md:mt-20 md:grid-cols-3 max-w-6xl mx-auto">
+                {/* Offre Beta uniquement visible pour validation Chrome Web Store */}
+                <div className="mt-8 flex justify-center md:mt-20 max-w-6xl mx-auto">
+                    {/*
+                    ====================================================================
+                    OFFRE GRATUIT - Commentée temporairement pour validation Chrome
+                    ====================================================================
                     <Card className="flex flex-col">
                         <CardHeader>
                             <CardTitle className="font-medium">Gratuit</CardTitle>
@@ -45,8 +50,9 @@ export default function Pricing() {
                             </Button>
                         </CardFooter>
                     </Card>
+                    */}
 
-                    <Card className="relative">
+                    <Card className="relative max-w-md w-full">
                         <span className="bg-gradient-to-br absolute inset-x-0 -top-3 mx-auto flex h-6 w-fit items-center rounded-full from-green-500 to-emerald-500 px-3 py-1 text-xs font-medium text-white ring-1 ring-inset ring-white/20 ring-offset-1 ring-offset-gray-950/5">Phase Beta</span>
 
                         <div className="flex flex-col">
@@ -80,6 +86,10 @@ export default function Pricing() {
                         </div>
                     </Card>
 
+                    {/*
+                    ====================================================================
+                    OFFRE PRO - Commentée temporairement pour validation Chrome
+                    ====================================================================
                     <Card className="flex flex-col">
                         <CardHeader>
                             <CardTitle className="font-medium">Pro</CardTitle>
@@ -111,6 +121,7 @@ export default function Pricing() {
                             </Button>
                         </CardFooter>
                     </Card>
+                    */}
                 </div>
             </div>
         </section>
