@@ -133,6 +133,41 @@ loginBtn.addEventListener('click', async () => {
   }
 });
 
+// TEMPORAIRE - Connexion test pour Chrome Web Store review - À RETIRER après validation
+const testLoginBtn = document.getElementById('test-login-btn');
+if (testLoginBtn) {
+  testLoginBtn.addEventListener('click', async () => {
+    try {
+      statusMessage.textContent = '🔄 Connexion test en cours...';
+      statusMessage.className = 'status';
+
+      const response = await fetch(`${BACKEND_URL}/auth/test-login`);
+      const data = await response.json();
+
+      if (data.success && data.token) {
+        // Stocker le token et les infos utilisateur
+        await chrome.storage.local.set({
+          token: data.token,
+          user: data.user
+        });
+
+        statusMessage.textContent = '✅ Connexion test réussie !';
+        statusMessage.className = 'status';
+
+        // Rafraîchir l'affichage
+        await checkAuthStatus();
+      } else {
+        throw new Error('Invalid test login response');
+      }
+    } catch (error) {
+      console.error('Test login error:', error);
+      statusMessage.textContent = '❌ Erreur connexion test';
+      statusMessage.className = 'status error';
+    }
+  });
+}
+// FIN TEMPORAIRE
+
 // Gérer le clic sur "Déconnexion"
 logoutBtn.addEventListener('click', async () => {
   // Supprimer le token et les infos utilisateur

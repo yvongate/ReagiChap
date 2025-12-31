@@ -7,6 +7,29 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   /**
+   * TEMPORAIRE - Connexion test pour Chrome Web Store review
+   * À RETIRER après validation de l'extension
+   */
+  @Get('test-login')
+  async testLogin() {
+    // Compte test fixe pour les reviewers Chrome
+    const testUser = await this.authService.findOrCreateTestUser();
+    const jwt = this.authService.generateJWT(testUser);
+
+    return {
+      success: true,
+      token: jwt,
+      user: {
+        id: testUser.id,
+        name: testUser.name,
+        email: testUser.email,
+        plan: testUser.plan,
+        picture: testUser.picture
+      }
+    };
+  }
+
+  /**
    * Endpoint pour initier l'OAuth LinkedIn
    * Redirige vers la page d'autorisation LinkedIn
    */

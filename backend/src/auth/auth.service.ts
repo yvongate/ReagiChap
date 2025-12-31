@@ -143,6 +143,47 @@ export class AuthService {
   }
 
   /**
+   * TEMPORAIRE - Crée ou récupère l'utilisateur test pour Chrome review
+   * À RETIRER après validation
+   */
+  async findOrCreateTestUser(): Promise<any> {
+    const testLinkedInId = 'test-chrome-review-reagichap-2025';
+    const testEmail = 'chromereview@reagichap.app';
+    const testName = 'Chrome Reviewer Test Account';
+
+    // Chercher l'utilisateur test existant
+    let user = await this.prisma.user.findUnique({
+      where: { linkedinId: testLinkedInId },
+    });
+
+    if (!user) {
+      // Créer l'utilisateur test
+      user = await this.prisma.user.create({
+        data: {
+          linkedinId: testLinkedInId,
+          email: testEmail,
+          name: testName,
+          picture: null,
+          plan: 'beta', // Plan Beta pour le test
+        },
+      });
+
+      // Créer l'entrée usage
+      await this.prisma.usage.create({
+        data: {
+          userId: user.id,
+          commentsUsed: 0,
+          regenerationsUsed: 0,
+          commentsQuota: 450, // Plan beta
+          regenerationsQuota: 450,
+        },
+      });
+    }
+
+    return user;
+  }
+
+  /**
    * Génère un état aléatoire pour OAuth (CSRF protection)
    */
   private generateRandomState(): string {
