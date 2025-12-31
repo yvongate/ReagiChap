@@ -1125,14 +1125,6 @@ function createSidePanel() {
   // GESTION DU FEEDBACK
   // ========================================
 
-  // Charger EmailJS
-  const emailjsScript = document.createElement('script');
-  emailjsScript.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js';
-  emailjsScript.onload = () => {
-    emailjs.init('CK6KHIuPUOJZHKWNY'); // Public Key
-  };
-  document.head.appendChild(emailjsScript);
-
   const feedbackBtn = document.getElementById('reagichap-feedback-btn');
   const feedbackForm = document.getElementById('reagichap-feedback-form');
   const feedbackSubmit = document.getElementById('reagichap-feedback-submit');
@@ -1155,7 +1147,7 @@ function createSidePanel() {
     feedbackStatus.style.display = 'none';
   });
 
-  // Envoyer le feedback
+  // Envoyer le feedback via backend
   feedbackSubmit.addEventListener('click', async () => {
     const message = feedbackMessage.value.trim();
 
@@ -1172,22 +1164,17 @@ function createSidePanel() {
     feedbackStatus.style.display = 'none';
 
     try {
-      // Attendre que EmailJS soit chargé
-      if (typeof emailjs === 'undefined') {
-        throw new Error('EmailJS not loaded yet');
+      const response = await fetch(`${BACKEND_URL}/api/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Erreur lors de l\'envoi');
       }
-
-      const templateParams = {
-        name: 'Utilisateur Anonyme',
-        message: message,
-        email: 'anonyme@reagichap.app'
-      };
-
-      await emailjs.send(
-        'service_5i7chsf',     // Service ID
-        'template_w4w95uq',    // Template ID
-        templateParams
-      );
 
       // Succès
       feedbackStatus.textContent = '✅ Merci pour votre retour !';
