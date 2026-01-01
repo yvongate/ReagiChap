@@ -103,8 +103,8 @@ export class AiController {
             userId: userId,
             commentsUsed: 0,
             regenerationsUsed: 0,
-            commentsQuota: user.plan === 'pro' ? 1000 : 15,
-            regenerationsQuota: user.plan === 'pro' ? 1000 : 15,
+            commentsQuota: user.plan === 'pro' ? 1000 : 10,
+            regenerationsQuota: user.plan === 'pro' ? 1000 : 10,
           },
         });
       }

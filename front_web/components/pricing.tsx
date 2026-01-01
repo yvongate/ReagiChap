@@ -65,7 +65,7 @@ export default function Pricing() {
                             <CardContent className="space-y-4">
                                 <hr className="border-dashed" />
                                 <ul className="list-outside space-y-3 text-sm">
-                                    {['15 commentaires par jour', '3 types de commentaires','15 régénérations par jour', 'Accès anticipé'].map((item, index) => (
+                                    {['10 commentaires par jour', '3 types de commentaires','10 régénérations par jour', 'Accès anticipé'].map((item, index) => (
                                         <li
                                             key={index}
                                             className="flex items-center gap-2">
