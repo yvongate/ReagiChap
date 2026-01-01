@@ -882,16 +882,16 @@ function createSidePanel() {
         display: none !important;
       }
 
-      /* Feedback section */
-      .reagichap-feedback-section {
+      /* WhatsApp section */
+      .reagichap-whatsapp-section {
         margin-top: 20px;
         padding-top: 20px;
         border-top: 2px solid #eee;
       }
 
-      .reagichap-feedback-btn {
+      .reagichap-whatsapp-btn {
         width: 100%;
-        background: linear-gradient(135deg, #0073b1 0%, #005885 100%);
+        background: #25D366;
         color: white;
         border: none;
         padding: 12px;
@@ -904,89 +904,13 @@ function createSidePanel() {
         align-items: center;
         justify-content: center;
         gap: 8px;
+        text-decoration: none;
       }
 
-      .reagichap-feedback-btn:hover {
+      .reagichap-whatsapp-btn:hover {
+        background: #20BA5A;
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 115, 177, 0.3);
-      }
-
-      .reagichap-feedback-form {
-        margin-top: 15px;
-        display: none;
-      }
-
-      .reagichap-feedback-form.show {
-        display: block;
-      }
-
-      .reagichap-feedback-input,
-      .reagichap-feedback-textarea {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #ddd;
-        border-radius: 6px;
-        font-size: 14px;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        margin-bottom: 10px;
-        box-sizing: border-box;
-      }
-
-      .reagichap-feedback-textarea {
-        min-height: 100px;
-        resize: vertical;
-      }
-
-      .reagichap-feedback-submit {
-        width: 100%;
-        background: #28a745;
-        color: white;
-        border: none;
-        padding: 10px;
-        border-radius: 6px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-      }
-
-      .reagichap-feedback-submit:hover {
-        background: #218838;
-      }
-
-      .reagichap-feedback-submit:disabled {
-        background: #ccc;
-        cursor: not-allowed;
-      }
-
-      .reagichap-feedback-cancel {
-        width: 100%;
-        background: transparent;
-        color: #666;
-        border: 1px solid #ddd;
-        padding: 10px;
-        border-radius: 6px;
-        font-size: 14px;
-        cursor: pointer;
-        margin-top: 8px;
-      }
-
-      .reagichap-feedback-status {
-        margin-top: 10px;
-        padding: 10px;
-        border-radius: 6px;
-        font-size: 13px;
-        text-align: center;
-      }
-
-      .reagichap-feedback-status.success {
-        background: #d4edda;
-        color: #155724;
-      }
-
-      .reagichap-feedback-status.error {
-        background: #f8d7da;
-        color: #721c24;
+        box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
       }
     </style>
 
@@ -1059,26 +983,17 @@ function createSidePanel() {
           4. Sélectionnez un commentaire
         </div>
 
-        <!-- Section Feedback -->
-        <div class="reagichap-feedback-section">
-          <button id="reagichap-feedback-btn" class="reagichap-feedback-btn">
-            💬 Dire quelque chose au créateur
-          </button>
-
-          <div id="reagichap-feedback-form" class="reagichap-feedback-form">
-            <textarea
-              id="reagichap-feedback-message"
-              class="reagichap-feedback-textarea"
-              placeholder="Écrivez votre message anonyme..."
-            ></textarea>
-            <button id="reagichap-feedback-submit" class="reagichap-feedback-submit">
-              Envoyer
-            </button>
-            <button id="reagichap-feedback-cancel" class="reagichap-feedback-cancel">
-              Annuler
-            </button>
-            <div id="reagichap-feedback-status" class="reagichap-feedback-status" style="display: none;"></div>
-          </div>
+        <!-- Section WhatsApp -->
+        <div class="reagichap-whatsapp-section">
+          <a
+            href="https://wa.me/2250777021954?text=Bonjour,%20j'utilise%20Reagichap%20et%20j'aimerais%20vous%20contacter"
+            target="_blank"
+            class="reagichap-whatsapp-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+            </svg>
+            Contacter le créateur
+          </a>
         </div>
       </div>
     </div>
@@ -1121,85 +1036,6 @@ function createSidePanel() {
     updateAuthStatus();
   });
 
-  // ========================================
-  // GESTION DU FEEDBACK
-  // ========================================
-
-  const feedbackBtn = document.getElementById('reagichap-feedback-btn');
-  const feedbackForm = document.getElementById('reagichap-feedback-form');
-  const feedbackSubmit = document.getElementById('reagichap-feedback-submit');
-  const feedbackCancel = document.getElementById('reagichap-feedback-cancel');
-  const feedbackStatus = document.getElementById('reagichap-feedback-status');
-  const feedbackMessage = document.getElementById('reagichap-feedback-message');
-
-  // Afficher/masquer le formulaire
-  feedbackBtn.addEventListener('click', () => {
-    feedbackForm.classList.toggle('show');
-    if (feedbackForm.classList.contains('show')) {
-      feedbackMessage.focus();
-    }
-  });
-
-  // Annuler
-  feedbackCancel.addEventListener('click', () => {
-    feedbackForm.classList.remove('show');
-    feedbackMessage.value = '';
-    feedbackStatus.style.display = 'none';
-  });
-
-  // Envoyer le feedback via backend
-  feedbackSubmit.addEventListener('click', async () => {
-    const message = feedbackMessage.value.trim();
-
-    if (!message) {
-      feedbackStatus.textContent = '⚠️ Veuillez écrire un message';
-      feedbackStatus.className = 'reagichap-feedback-status error';
-      feedbackStatus.style.display = 'block';
-      return;
-    }
-
-    // Désactiver le bouton pendant l'envoi
-    feedbackSubmit.disabled = true;
-    feedbackSubmit.textContent = 'Envoi en cours...';
-    feedbackStatus.style.display = 'none';
-
-    try {
-      const response = await fetch(`${BACKEND_URL}/api/feedback`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ message }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Erreur lors de l\'envoi');
-      }
-
-      // Succès
-      feedbackStatus.textContent = '✅ Merci pour votre retour !';
-      feedbackStatus.className = 'reagichap-feedback-status success';
-      feedbackStatus.style.display = 'block';
-
-      // Réinitialiser le formulaire
-      feedbackMessage.value = '';
-
-      // Fermer le formulaire après 2 secondes
-      setTimeout(() => {
-        feedbackForm.classList.remove('show');
-        feedbackStatus.style.display = 'none';
-      }, 2000);
-
-    } catch (error) {
-      console.error('Erreur envoi feedback:', error);
-      feedbackStatus.textContent = '❌ Erreur lors de l\'envoi. Réessayez.';
-      feedbackStatus.className = 'reagichap-feedback-status error';
-      feedbackStatus.style.display = 'block';
-    } finally {
-      feedbackSubmit.disabled = false;
-      feedbackSubmit.textContent = 'Envoyer';
-    }
-  });
 }
 
 // Mettre à jour l'état d'authentification
@@ -1242,16 +1078,28 @@ async function updateAuthStatus() {
 
       if (response.ok) {
         const data = await response.json();
-        document.getElementById('reagichap-comments-used').textContent = data.commentsUsed || 0;
-        document.getElementById('reagichap-comments-quota').textContent = data.commentsQuota || 10;
-        document.getElementById('reagichap-regen-used').textContent = data.regenerationsUsed || 0;
-        document.getElementById('reagichap-regen-quota').textContent = data.regenerationsQuota || 10;
+        const quota = data.quota || data; // Support both formats
+        document.getElementById('reagichap-comments-used').textContent = quota.commentsUsed || 0;
+        document.getElementById('reagichap-comments-quota').textContent = quota.commentsQuota || 10;
+        document.getElementById('reagichap-regen-used').textContent = quota.regenerationsUsed || 0;
+        document.getElementById('reagichap-regen-quota').textContent = quota.regenerationsQuota || 10;
       }
     } catch (error) {
       console.error('Erreur lors de la récupération des quotas:', error);
     }
   });
 }
+
+// Écouter les messages du background (notifications de quota)
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === 'quotaUpdated' && request.quota) {
+    // Mettre à jour l'affichage des quotas
+    document.getElementById('reagichap-comments-used').textContent = request.quota.commentsUsed || 0;
+    document.getElementById('reagichap-comments-quota').textContent = request.quota.commentsQuota || 10;
+    document.getElementById('reagichap-regen-used').textContent = request.quota.regenerationsUsed || 0;
+    document.getElementById('reagichap-regen-quota').textContent = request.quota.regenerationsQuota || 10;
+  }
+});
 
 // Créer le panneau au chargement de la page
 if (window.location.hostname === 'www.linkedin.com') {
