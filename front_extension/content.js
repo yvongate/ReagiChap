@@ -1080,9 +1080,9 @@ async function updateAuthStatus() {
         const data = await response.json();
         const quota = data.quota || data; // Support both formats
         document.getElementById('reagichap-comments-used').textContent = quota.commentsUsed || 0;
-        document.getElementById('reagichap-comments-quota').textContent = quota.commentsQuota || 10;
+        document.getElementById('reagichap-comments-quota').textContent = quota.commentsQuota || 15;
         document.getElementById('reagichap-regen-used').textContent = quota.regenerationsUsed || 0;
-        document.getElementById('reagichap-regen-quota').textContent = quota.regenerationsQuota || 10;
+        document.getElementById('reagichap-regen-quota').textContent = quota.regenerationsQuota || 15;
       }
     } catch (error) {
       console.error('Erreur lors de la récupération des quotas:', error);
@@ -1095,9 +1095,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'quotaUpdated' && request.quota) {
     // Mettre à jour l'affichage des quotas
     document.getElementById('reagichap-comments-used').textContent = request.quota.commentsUsed || 0;
-    document.getElementById('reagichap-comments-quota').textContent = request.quota.commentsQuota || 10;
+    document.getElementById('reagichap-comments-quota').textContent = request.quota.commentsQuota || 15;
     document.getElementById('reagichap-regen-used').textContent = request.quota.regenerationsUsed || 0;
-    document.getElementById('reagichap-regen-quota').textContent = request.quota.regenerationsQuota || 10;
+    document.getElementById('reagichap-regen-quota').textContent = request.quota.regenerationsQuota || 15;
   }
 });
 

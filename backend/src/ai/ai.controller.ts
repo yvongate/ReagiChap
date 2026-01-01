@@ -103,8 +103,8 @@ export class AiController {
             userId: userId,
             commentsUsed: 0,
             regenerationsUsed: 0,
-            commentsQuota: user.plan === 'pro' ? 1000 : 10,
-            regenerationsQuota: user.plan === 'pro' ? 1000 : 10,
+            commentsQuota: user.plan === 'pro' ? 1000 : 15,
+            regenerationsQuota: user.plan === 'pro' ? 1000 : 15,
           },
         });
       }
@@ -125,7 +125,7 @@ export class AiController {
         if (usage.regenerationsUsed >= usage.regenerationsQuota) {
           throw new HttpException(
             {
-              message: 'Quota de régénérations atteint',
+              message: 'Quota de régénérations atteint. Revenez demain !',
               type: 'REGENERATION_QUOTA_EXCEEDED',
               remaining: 0,
               quota: usage.regenerationsQuota,
@@ -141,7 +141,7 @@ export class AiController {
         if (usage.commentsUsed >= usage.commentsQuota) {
           throw new HttpException(
             {
-              message: 'Quota de commentaires atteint',
+              message: 'Quota de commentaires atteint. Revenez demain !',
               type: 'COMMENT_QUOTA_EXCEEDED',
               remaining: 0,
               quota: usage.commentsQuota,

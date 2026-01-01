@@ -102,9 +102,9 @@ async function loadQuotaInfo() {
 // Mettre à jour l'affichage des quotas
 function updateQuotaDisplay(quota) {
   document.getElementById('comments-used').textContent = quota.commentsUsed || 0;
-  document.getElementById('comments-quota').textContent = quota.commentsQuota || 10;
+  document.getElementById('comments-quota').textContent = quota.commentsQuota || 15;
   document.getElementById('regen-used').textContent = quota.regenerationsUsed || 0;
-  document.getElementById('regen-quota').textContent = quota.regenerationsQuota || 10;
+  document.getElementById('regen-quota').textContent = quota.regenerationsQuota || 15;
 
   quotaInfo.classList.remove('hidden');
 }

@@ -49,8 +49,8 @@ model Usage {
   regenerationsUsed   Int      @default(0)
 
   // Quotas selon le plan
-  commentsQuota       Int      @default(10)   // 10 pour beta (quotidien)
-  regenerationsQuota  Int      @default(10)   // 10 pour beta (quotidien)
+  commentsQuota       Int      @default(15)   // 15 pour beta (quotidien)
+  regenerationsQuota  Int      @default(15)   // 15 pour beta (quotidien)
 
   // Reset quotidien automatique
   lastResetAt         DateTime @default(now())

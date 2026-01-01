@@ -117,8 +117,8 @@ export class AuthService {
           userId: user.id,
           commentsUsed: 0,
           regenerationsUsed: 0,
-          commentsQuota: 10, // Plan beta: 10/jour
-          regenerationsQuota: 10, // Plan beta: 10/jour
+          commentsQuota: 15, // Plan beta: 15/jour
+          regenerationsQuota: 15, // Plan beta: 15/jour
         },
       });
     }
