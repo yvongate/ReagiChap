@@ -113,6 +113,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           // Sauvegarder les quotas
           currentQuota = data.quota;
 
+          // Notifier le content script (panneau latéral) des nouveaux quotas
+          if (sender.tab && sender.tab.id) {
+            chrome.tabs.sendMessage(sender.tab.id, {
+              action: 'quotaUpdated',
+              quota: data.quota
+            }).catch(err => {
+              console.log('Could not update content script quota:', err);
+            });
+          }
+
           // Notifier la popup des nouveaux quotas
           chrome.runtime.sendMessage({
             action: 'quotaUpdated',
