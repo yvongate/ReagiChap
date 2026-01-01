@@ -97,11 +97,11 @@ export function HeroSection() {
                                     </Link>
 
                                     <h1
-                                        className="mt-8 max-w-4xl mx-auto text-balance text-6xl md:text-7xl lg:mt-16 xl:text-[5.25rem]">
+                                        className="mt-8 max-w-4xl mx-auto text-balance text-4xl sm:text-5xl md:text-7xl lg:mt-16 xl:text-[5.25rem] px-4">
                                         Développez votre réseau LinkedIn en commentant intelligemment
                                     </h1>
                                     <p
-                                        className="mx-auto mt-8 max-w-2xl text-balance text-lg">
+                                        className="mx-auto mt-8 max-w-2xl text-balance text-lg px-4">
                                         Reagichap génère des commentaires 100% humains qui créent des vraies connexions professionnelles. Gagnez du temps, restez visible, développez votre carrière.
                                     </p>
                                 </AnimatedGroup>
