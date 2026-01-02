@@ -115,9 +115,18 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-8">
       <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl font-bold text-gray-900 mb-8">
-          Panel Admin - Influenceurs
-        </h1>
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-900">
+            Panel Admin - Influenceurs
+          </h1>
+          <Button
+            onClick={() => setIsAuthenticated(false)}
+            variant="outline"
+            className="bg-white"
+          >
+            Se déconnecter
+          </Button>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Formulaire d'activation */}
@@ -125,7 +134,7 @@ export default function AdminPage() {
             <CardHeader>
               <CardTitle>Activer un Influenceur</CardTitle>
               <CardDescription>
-                Accorder 1000 commentaires/mois pendant une durée limitée
+                Accorder 32 commentaires/jour + 1000/mois pendant une durée limitée
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -202,7 +211,8 @@ export default function AdminPage() {
                       </div>
                       <div className="mt-2 text-xs text-gray-600">
                         <p>Expire le: {new Date(inf.expiresAt).toLocaleDateString('fr-FR')}</p>
-                        <p>Usage: {inf.commentsUsed}/{inf.commentsQuota} commentaires</p>
+                        <p>Quotas aujourd'hui: {inf.dailyCommentsUsed}/{inf.dailyCommentsQuota} commentaires</p>
+                        <p>Quotas ce mois: {inf.monthlyCommentsUsed}/{inf.monthlyCommentsQuota} commentaires</p>
                       </div>
                     </div>
                   ))}
@@ -222,8 +232,8 @@ export default function AdminPage() {
               <li>1️⃣ L'influenceur s'inscrit normalement sur Reagichap (plan beta)</li>
               <li>2️⃣ Il te donne son email LinkedIn</li>
               <li>3️⃣ Tu saisis son email ici et choisis la durée</li>
-              <li>4️⃣ Il passe automatiquement à 1000 commentaires/mois</li>
-              <li>5️⃣ Après expiration, il retourne automatiquement au plan beta (10/jour)</li>
+              <li>4️⃣ Il passe automatiquement à 32 commentaires/jour + 1000/mois</li>
+              <li>5️⃣ Après expiration, il retourne automatiquement au plan beta (10/jour, 300/mois)</li>
             </ul>
           </CardContent>
         </Card>

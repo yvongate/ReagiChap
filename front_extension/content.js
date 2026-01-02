@@ -959,15 +959,28 @@ function createSidePanel() {
 
           <div class="reagichap-quota-info" id="reagichap-quota-info">
             <div class="reagichap-quota-card">
-              <div class="reagichap-quota-label">Commentaires</div>
+              <div class="reagichap-quota-label">Commentaires aujourd'hui</div>
               <div class="reagichap-quota-value">
-                <span id="reagichap-comments-used">0</span>/<span id="reagichap-comments-quota">10</span>
+                <span id="reagichap-daily-comments-used">0</span>/<span id="reagichap-daily-comments-quota">10</span>
               </div>
             </div>
             <div class="reagichap-quota-card">
-              <div class="reagichap-quota-label">Régénérations</div>
+              <div class="reagichap-quota-label">Régénérations aujourd'hui</div>
               <div class="reagichap-quota-value">
-                <span id="reagichap-regen-used">0</span>/<span id="reagichap-regen-quota">10</span>
+                <span id="reagichap-daily-regen-used">0</span>/<span id="reagichap-daily-regen-quota">10</span>
+              </div>
+            </div>
+            <!-- Quotas mensuels (affichés seulement pour influenceur/pro) -->
+            <div class="reagichap-quota-card reagichap-hidden" id="reagichap-monthly-comments-card">
+              <div class="reagichap-quota-label">Commentaires ce mois</div>
+              <div class="reagichap-quota-value">
+                <span id="reagichap-monthly-comments-used">0</span>/<span id="reagichap-monthly-comments-quota">1000</span>
+              </div>
+            </div>
+            <div class="reagichap-quota-card reagichap-hidden" id="reagichap-monthly-regen-card">
+              <div class="reagichap-quota-label">Régénérations ce mois</div>
+              <div class="reagichap-quota-value">
+                <span id="reagichap-monthly-regen-used">0</span>/<span id="reagichap-monthly-regen-quota">1000</span>
               </div>
             </div>
           </div>
@@ -1079,10 +1092,26 @@ async function updateAuthStatus() {
       if (response.ok) {
         const data = await response.json();
         const quota = data.quota || data; // Support both formats
-        document.getElementById('reagichap-comments-used').textContent = quota.commentsUsed || 0;
-        document.getElementById('reagichap-comments-quota').textContent = quota.commentsQuota || 10;
-        document.getElementById('reagichap-regen-used').textContent = quota.regenerationsUsed || 0;
-        document.getElementById('reagichap-regen-quota').textContent = quota.regenerationsQuota || 10;
+
+        // Quotas quotidiens
+        document.getElementById('reagichap-daily-comments-used').textContent = quota.dailyCommentsUsed || 0;
+        document.getElementById('reagichap-daily-comments-quota').textContent = quota.dailyCommentsQuota || 10;
+        document.getElementById('reagichap-daily-regen-used').textContent = quota.dailyRegenerationsUsed || 0;
+        document.getElementById('reagichap-daily-regen-quota').textContent = quota.dailyRegenerationsQuota || 10;
+
+        // Quotas mensuels (afficher si > 300, donc influencer/pro)
+        const isInfluencerOrPro = (quota.monthlyCommentsQuota || 300) > 300;
+        if (isInfluencerOrPro) {
+          document.getElementById('reagichap-monthly-comments-used').textContent = quota.monthlyCommentsUsed || 0;
+          document.getElementById('reagichap-monthly-comments-quota').textContent = quota.monthlyCommentsQuota || 1000;
+          document.getElementById('reagichap-monthly-regen-used').textContent = quota.monthlyRegenerationsUsed || 0;
+          document.getElementById('reagichap-monthly-regen-quota').textContent = quota.monthlyRegenerationsQuota || 1000;
+          document.getElementById('reagichap-monthly-comments-card').classList.remove('reagichap-hidden');
+          document.getElementById('reagichap-monthly-regen-card').classList.remove('reagichap-hidden');
+        } else {
+          document.getElementById('reagichap-monthly-comments-card').classList.add('reagichap-hidden');
+          document.getElementById('reagichap-monthly-regen-card').classList.add('reagichap-hidden');
+        }
       }
     } catch (error) {
       console.error('Erreur lors de la récupération des quotas:', error);
@@ -1093,11 +1122,22 @@ async function updateAuthStatus() {
 // Écouter les messages du background (notifications de quota)
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'quotaUpdated' && request.quota) {
-    // Mettre à jour l'affichage des quotas
-    document.getElementById('reagichap-comments-used').textContent = request.quota.commentsUsed || 0;
-    document.getElementById('reagichap-comments-quota').textContent = request.quota.commentsQuota || 10;
-    document.getElementById('reagichap-regen-used').textContent = request.quota.regenerationsUsed || 0;
-    document.getElementById('reagichap-regen-quota').textContent = request.quota.regenerationsQuota || 10;
+    // Mettre à jour l'affichage des quotas quotidiens
+    document.getElementById('reagichap-daily-comments-used').textContent = request.quota.dailyCommentsUsed || 0;
+    document.getElementById('reagichap-daily-comments-quota').textContent = request.quota.dailyCommentsQuota || 10;
+    document.getElementById('reagichap-daily-regen-used').textContent = request.quota.dailyRegenerationsUsed || 0;
+    document.getElementById('reagichap-daily-regen-quota').textContent = request.quota.dailyRegenerationsQuota || 10;
+
+    // Mettre à jour les quotas mensuels si applicable
+    const isInfluencerOrPro = (request.quota.monthlyCommentsQuota || 300) > 300;
+    if (isInfluencerOrPro) {
+      document.getElementById('reagichap-monthly-comments-used').textContent = request.quota.monthlyCommentsUsed || 0;
+      document.getElementById('reagichap-monthly-comments-quota').textContent = request.quota.monthlyCommentsQuota || 1000;
+      document.getElementById('reagichap-monthly-regen-used').textContent = request.quota.monthlyRegenerationsUsed || 0;
+      document.getElementById('reagichap-monthly-regen-quota').textContent = request.quota.monthlyRegenerationsQuota || 1000;
+      document.getElementById('reagichap-monthly-comments-card').classList.remove('reagichap-hidden');
+      document.getElementById('reagichap-monthly-regen-card').classList.remove('reagichap-hidden');
+    }
   }
 });
 

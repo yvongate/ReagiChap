@@ -16,12 +16,12 @@ export class AiController {
   ) {}
 
   /**
-   * Vérifie si les quotas doivent être resetés (nouveau jour)
+   * Vérifie si les quotas quotidiens doivent être resetés (nouveau jour)
    * Reset automatique à minuit
    */
   private async checkAndResetDailyQuota(usage: any): Promise<any> {
     const now = new Date();
-    const lastReset = new Date(usage.lastResetAt);
+    const lastReset = new Date(usage.lastDailyResetAt);
 
     // Vérifier si on est un nouveau jour
     const isSameDay =
@@ -32,13 +32,45 @@ export class AiController {
     if (!isSameDay) {
       console.log('🔄 Nouveau jour détecté - Reset des quotas quotidiens');
 
-      // Reset les compteurs
+      // Reset les compteurs quotidiens
       const updated = await this.prisma.usage.update({
         where: { userId: usage.userId },
         data: {
-          commentsUsed: 0,
-          regenerationsUsed: 0,
-          lastResetAt: now,
+          dailyCommentsUsed: 0,
+          dailyRegenerationsUsed: 0,
+          lastDailyResetAt: now,
+        },
+      });
+
+      return updated;
+    }
+
+    return usage;
+  }
+
+  /**
+   * Vérifie si les quotas mensuels doivent être resetés (nouveau mois)
+   * Reset automatique le 1er du mois
+   */
+  private async checkAndResetMonthlyQuota(usage: any): Promise<any> {
+    const now = new Date();
+    const lastReset = new Date(usage.lastMonthlyResetAt);
+
+    // Vérifier si on est un nouveau mois
+    const isSameMonth =
+      now.getFullYear() === lastReset.getFullYear() &&
+      now.getMonth() === lastReset.getMonth();
+
+    if (!isSameMonth) {
+      console.log('🔄 Nouveau mois détecté - Reset des quotas mensuels');
+
+      // Reset les compteurs mensuels
+      const updated = await this.prisma.usage.update({
+        where: { userId: usage.userId },
+        data: {
+          monthlyCommentsUsed: 0,
+          monthlyRegenerationsUsed: 0,
+          lastMonthlyResetAt: now,
         },
       });
 
@@ -108,13 +140,15 @@ export class AiController {
             },
           });
 
-          // Remettre les quotas beta
+          // Remettre les quotas beta (10/jour, 300/mois)
           if (usage) {
             await this.prisma.usage.update({
               where: { userId },
               data: {
-                commentsQuota: 10,
-                regenerationsQuota: 10,
+                dailyCommentsQuota: 10,
+                dailyRegenerationsQuota: 10,
+                monthlyCommentsQuota: 300,
+                monthlyRegenerationsQuota: 300,
               },
             });
           }
@@ -131,61 +165,103 @@ export class AiController {
         console.log('⚠️  Usage inexistant, création automatique');
 
         // Créer l'usage selon le plan actuel
-        const quotas = user.plan === 'pro' || user.plan === 'influencer' ? 1000 : 10;
+        const isInfluencerOrPro = user.plan === 'pro' || user.plan === 'influencer';
+        const dailyQuota = isInfluencerOrPro ? 32 : 10;
+        const monthlyQuota = isInfluencerOrPro ? 1000 : 300;
 
         usage = await this.prisma.usage.create({
           data: {
             userId: userId,
-            commentsUsed: 0,
-            regenerationsUsed: 0,
-            commentsQuota: quotas,
-            regenerationsQuota: quotas,
+            dailyCommentsUsed: 0,
+            dailyRegenerationsUsed: 0,
+            monthlyCommentsUsed: 0,
+            monthlyRegenerationsUsed: 0,
+            dailyCommentsQuota: dailyQuota,
+            dailyRegenerationsQuota: dailyQuota,
+            monthlyCommentsQuota: monthlyQuota,
+            monthlyRegenerationsQuota: monthlyQuota,
           },
         });
       }
 
-      // Vérifier et reset les quotas si on est un nouveau jour
+      // Vérifier et reset les quotas quotidiens si nouveau jour
       usage = await this.checkAndResetDailyQuota(usage);
-
       if (!usage) {
         throw new HttpException(
-          'Usage data not found after reset',
+          'Usage data not found after daily reset',
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+
+      // Vérifier et reset les quotas mensuels si nouveau mois
+      usage = await this.checkAndResetMonthlyQuota(usage);
+      if (!usage) {
+        throw new HttpException(
+          'Usage data not found after monthly reset',
           HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       // Vérifier le quota selon le type de génération
       if (isRegeneration) {
-        // Vérifier quota régénération
-        if (usage.regenerationsUsed >= usage.regenerationsQuota) {
+        // Vérifier quota régénération quotidien
+        if (usage.dailyRegenerationsUsed >= usage.dailyRegenerationsQuota) {
           throw new HttpException(
             {
-              message: 'Quota de régénérations atteint. Revenez demain !',
-              type: 'REGENERATION_QUOTA_EXCEEDED',
+              message: 'Quota quotidien de régénérations atteint. Revenez demain !',
+              type: 'DAILY_REGENERATION_QUOTA_EXCEEDED',
               remaining: 0,
-              quota: usage.regenerationsQuota,
+              quota: usage.dailyRegenerationsQuota,
             },
             HttpStatus.FORBIDDEN,
           );
         }
+
+        // Vérifier quota régénération mensuel
+        if (usage.monthlyRegenerationsUsed >= usage.monthlyRegenerationsQuota) {
+          throw new HttpException(
+            {
+              message: 'Quota mensuel de régénérations atteint. Revenez le mois prochain !',
+              type: 'MONTHLY_REGENERATION_QUOTA_EXCEEDED',
+              remaining: 0,
+              quota: usage.monthlyRegenerationsQuota,
+            },
+            HttpStatus.FORBIDDEN,
+          );
+        }
+
         console.log(
-          `📊 Quota régénération: ${usage.regenerationsUsed + 1}/${usage.regenerationsQuota}`,
+          `📊 Quota régénération: ${usage.dailyRegenerationsUsed + 1}/${usage.dailyRegenerationsQuota} (jour) | ${usage.monthlyRegenerationsUsed + 1}/${usage.monthlyRegenerationsQuota} (mois)`,
         );
       } else {
-        // Vérifier quota commentaires
-        if (usage.commentsUsed >= usage.commentsQuota) {
+        // Vérifier quota commentaires quotidien
+        if (usage.dailyCommentsUsed >= usage.dailyCommentsQuota) {
           throw new HttpException(
             {
-              message: 'Quota de commentaires atteint. Revenez demain !',
-              type: 'COMMENT_QUOTA_EXCEEDED',
+              message: 'Quota quotidien de commentaires atteint. Revenez demain !',
+              type: 'DAILY_COMMENT_QUOTA_EXCEEDED',
               remaining: 0,
-              quota: usage.commentsQuota,
+              quota: usage.dailyCommentsQuota,
             },
             HttpStatus.FORBIDDEN,
           );
         }
+
+        // Vérifier quota commentaires mensuel
+        if (usage.monthlyCommentsUsed >= usage.monthlyCommentsQuota) {
+          throw new HttpException(
+            {
+              message: 'Quota mensuel de commentaires atteint. Revenez le mois prochain !',
+              type: 'MONTHLY_COMMENT_QUOTA_EXCEEDED',
+              remaining: 0,
+              quota: usage.monthlyCommentsQuota,
+            },
+            HttpStatus.FORBIDDEN,
+          );
+        }
+
         console.log(
-          `📊 Quota commentaires: ${usage.commentsUsed + 1}/${usage.commentsQuota}`,
+          `📊 Quota commentaires: ${usage.dailyCommentsUsed + 1}/${usage.dailyCommentsQuota} (jour) | ${usage.monthlyCommentsUsed + 1}/${usage.monthlyCommentsQuota} (mois)`,
         );
       }
 
@@ -202,15 +278,21 @@ export class AiController {
       if (isRegeneration) {
         await this.prisma.usage.update({
           where: { userId: userId },
-          data: { regenerationsUsed: { increment: 1 } },
+          data: {
+            dailyRegenerationsUsed: { increment: 1 },
+            monthlyRegenerationsUsed: { increment: 1 },
+          },
         });
-        console.log('✅ Régénération réussie - Compteur incrémenté');
+        console.log('✅ Régénération réussie - Compteurs quotidien et mensuel incrémentés');
       } else {
         await this.prisma.usage.update({
           where: { userId: userId },
-          data: { commentsUsed: { increment: 1 } },
+          data: {
+            dailyCommentsUsed: { increment: 1 },
+            monthlyCommentsUsed: { increment: 1 },
+          },
         });
-        console.log('✅ Génération réussie - Compteur incrémenté');
+        console.log('✅ Génération réussie - Compteurs quotidien et mensuel incrémentés');
       }
 
       // Retourner les suggestions avec les infos de quota
@@ -228,10 +310,16 @@ export class AiController {
       return {
         suggestions,
         quota: {
-          commentsUsed: updatedUsage.commentsUsed,
-          commentsQuota: updatedUsage.commentsQuota,
-          regenerationsUsed: updatedUsage.regenerationsUsed,
-          regenerationsQuota: updatedUsage.regenerationsQuota,
+          // Quotas quotidiens
+          dailyCommentsUsed: updatedUsage.dailyCommentsUsed,
+          dailyCommentsQuota: updatedUsage.dailyCommentsQuota,
+          dailyRegenerationsUsed: updatedUsage.dailyRegenerationsUsed,
+          dailyRegenerationsQuota: updatedUsage.dailyRegenerationsQuota,
+          // Quotas mensuels
+          monthlyCommentsUsed: updatedUsage.monthlyCommentsUsed,
+          monthlyCommentsQuota: updatedUsage.monthlyCommentsQuota,
+          monthlyRegenerationsUsed: updatedUsage.monthlyRegenerationsUsed,
+          monthlyRegenerationsQuota: updatedUsage.monthlyRegenerationsQuota,
         },
       };
     } catch (error) {
@@ -268,22 +356,36 @@ export class AiController {
         );
       }
 
-      // Vérifier et reset les quotas si on est un nouveau jour
+      // Vérifier et reset les quotas quotidiens si nouveau jour
       usage = await this.checkAndResetDailyQuota(usage);
-
       if (!usage) {
         throw new HttpException(
-          'Usage data not found after reset',
+          'Usage data not found after daily reset',
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+
+      // Vérifier et reset les quotas mensuels si nouveau mois
+      usage = await this.checkAndResetMonthlyQuota(usage);
+      if (!usage) {
+        throw new HttpException(
+          'Usage data not found after monthly reset',
           HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       return {
         quota: {
-          commentsUsed: usage.commentsUsed,
-          commentsQuota: usage.commentsQuota,
-          regenerationsUsed: usage.regenerationsUsed,
-          regenerationsQuota: usage.regenerationsQuota,
+          // Quotas quotidiens
+          dailyCommentsUsed: usage.dailyCommentsUsed,
+          dailyCommentsQuota: usage.dailyCommentsQuota,
+          dailyRegenerationsUsed: usage.dailyRegenerationsUsed,
+          dailyRegenerationsQuota: usage.dailyRegenerationsQuota,
+          // Quotas mensuels
+          monthlyCommentsUsed: usage.monthlyCommentsUsed,
+          monthlyCommentsQuota: usage.monthlyCommentsQuota,
+          monthlyRegenerationsUsed: usage.monthlyRegenerationsUsed,
+          monthlyRegenerationsQuota: usage.monthlyRegenerationsQuota,
         },
       };
     } catch (error) {

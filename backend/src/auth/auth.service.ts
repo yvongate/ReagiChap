@@ -111,14 +111,18 @@ export class AuthService {
         },
       });
 
-      // Créer l'entrée usage pour le nouvel utilisateur
+      // Créer l'entrée usage pour le nouvel utilisateur (plan beta: 10/jour, 300/mois)
       await this.prisma.usage.create({
         data: {
           userId: user.id,
-          commentsUsed: 0,
-          regenerationsUsed: 0,
-          commentsQuota: 10, // Plan beta: 10/jour
-          regenerationsQuota: 10, // Plan beta: 10/jour
+          dailyCommentsUsed: 0,
+          dailyRegenerationsUsed: 0,
+          monthlyCommentsUsed: 0,
+          monthlyRegenerationsUsed: 0,
+          dailyCommentsQuota: 10,
+          dailyRegenerationsQuota: 10,
+          monthlyCommentsQuota: 300,
+          monthlyRegenerationsQuota: 300,
         },
       });
     }

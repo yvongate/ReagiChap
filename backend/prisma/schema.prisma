@@ -39,22 +39,29 @@ model User {
   @@map("users")
 }
 
-// Gestion des quotas mensuels
+// Gestion des quotas quotidiens et mensuels
 model Usage {
   id                  String   @id @default(uuid())
   userId              String   @unique
   user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Compteurs quotidiens (reset chaque jour à minuit)
-  commentsUsed        Int      @default(0)
-  regenerationsUsed   Int      @default(0)
+  dailyCommentsUsed        Int      @default(0)
+  dailyRegenerationsUsed   Int      @default(0)
+
+  // Compteurs mensuels (reset le 1er du mois pour influencer/pro)
+  monthlyCommentsUsed      Int      @default(0)
+  monthlyRegenerationsUsed Int      @default(0)
 
   // Quotas selon le plan
-  commentsQuota       Int      @default(10)   // 10 pour beta (quotidien)
-  regenerationsQuota  Int      @default(10)   // 10 pour beta (quotidien)
+  dailyCommentsQuota       Int      @default(10)   // Beta: 10/jour, Influencer/Pro: 32/jour
+  dailyRegenerationsQuota  Int      @default(10)   // Beta: 10/jour, Influencer/Pro: 32/jour
+  monthlyCommentsQuota     Int      @default(300)  // Beta: 300/mois (10*30), Influencer/Pro: 1000/mois
+  monthlyRegenerationsQuota Int     @default(300)  // Beta: 300/mois (10*30), Influencer/Pro: 1000/mois
 
-  // Reset quotidien automatique
-  lastResetAt         DateTime @default(now())
+  // Reset automatique
+  lastDailyResetAt    DateTime @default(now())
+  lastMonthlyResetAt  DateTime @default(now())
 
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt

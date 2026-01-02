@@ -61,13 +61,15 @@ export class AdminController {
         },
       });
 
-      // Mettre à jour les quotas (1000/mois au lieu de 10/jour)
+      // Mettre à jour les quotas influencer (32/jour + 1000/mois)
       if (user.usage) {
         await this.prisma.usage.update({
           where: { userId: user.id },
           data: {
-            commentsQuota: 1000,
-            regenerationsQuota: 1000,
+            dailyCommentsQuota: 32,
+            dailyRegenerationsQuota: 32,
+            monthlyCommentsQuota: 1000,
+            monthlyRegenerationsQuota: 1000,
           },
         });
       } else {
@@ -75,10 +77,14 @@ export class AdminController {
         await this.prisma.usage.create({
           data: {
             userId: user.id,
-            commentsUsed: 0,
-            regenerationsUsed: 0,
-            commentsQuota: 1000,
-            regenerationsQuota: 1000,
+            dailyCommentsUsed: 0,
+            dailyRegenerationsUsed: 0,
+            monthlyCommentsUsed: 0,
+            monthlyRegenerationsUsed: 0,
+            dailyCommentsQuota: 32,
+            dailyRegenerationsQuota: 32,
+            monthlyCommentsQuota: 1000,
+            monthlyRegenerationsQuota: 1000,
           },
         });
       }
@@ -139,8 +145,12 @@ export class AdminController {
         name: inf.name,
         expiresAt: inf.influencerExpiresAt,
         isExpired: inf.influencerExpiresAt && inf.influencerExpiresAt < now,
-        commentsUsed: inf.usage?.commentsUsed || 0,
-        commentsQuota: inf.usage?.commentsQuota || 1000,
+        // Quotas quotidiens
+        dailyCommentsUsed: inf.usage?.dailyCommentsUsed || 0,
+        dailyCommentsQuota: inf.usage?.dailyCommentsQuota || 32,
+        // Quotas mensuels
+        monthlyCommentsUsed: inf.usage?.monthlyCommentsUsed || 0,
+        monthlyCommentsQuota: inf.usage?.monthlyCommentsQuota || 1000,
       }));
     } catch (error) {
       console.error('❌ Erreur liste influenceurs:', error);
