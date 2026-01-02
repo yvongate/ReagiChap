@@ -14,7 +14,7 @@ export default function AdminPage() {
   const [message, setMessage] = useState('');
   const [influencers, setInfluencers] = useState<any[]>([]);
 
-  const ADMIN_PASSWORD = 'reagichap2025'; // Simple password
+  const ADMIN_PASSWORD = 'yvonlebg est le meilleur'; // Simple password
 
   const handleLogin = () => {
     if (password === ADMIN_PASSWORD) {
