@@ -25,7 +25,8 @@ model User {
   picture     String?  // Photo de profil LinkedIn
 
   // Plan & Abonnement
-  plan        String   @default("beta") // "beta", "free" ou "pro"
+  plan                 String   @default("beta") // "beta", "influencer" ou "pro"
+  influencerExpiresAt  DateTime? // Date d'expiration pour le plan influencer
 
   // Timestamps
   createdAt   DateTime @default(now())

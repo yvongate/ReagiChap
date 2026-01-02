@@ -81,30 +81,65 @@ export class AiController {
         where: { userId },
       });
 
+      // Vérifier si l'user existe et gérer l'expiration influencer
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+      });
+
+      if (!user) {
+        throw new HttpException(
+          'Utilisateur non trouvé',
+          HttpStatus.UNAUTHORIZED,
+        );
+      }
+
+      // Vérifier si le plan influencer a expiré
+      if (user.plan === 'influencer' && user.influencerExpiresAt) {
+        const now = new Date();
+        if (now > user.influencerExpiresAt) {
+          console.log(`⏰ Plan influencer expiré pour ${user.email}, retour au plan beta`);
+
+          // Remettre en plan beta
+          await this.prisma.user.update({
+            where: { id: userId },
+            data: {
+              plan: 'beta',
+              influencerExpiresAt: null,
+            },
+          });
+
+          // Remettre les quotas beta
+          if (usage) {
+            await this.prisma.usage.update({
+              where: { userId },
+              data: {
+                commentsQuota: 10,
+                regenerationsQuota: 10,
+              },
+            });
+          }
+
+          // Recharger l'usage
+          usage = await this.prisma.usage.findUnique({
+            where: { userId },
+          });
+        }
+      }
+
       // Si l'utilisateur n'a pas encore d'usage, le créer
       if (!usage) {
         console.log('⚠️  Usage inexistant, création automatique');
 
-        // Vérifier si l'user existe
-        const user = await this.prisma.user.findUnique({
-          where: { id: userId },
-        });
+        // Créer l'usage selon le plan actuel
+        const quotas = user.plan === 'pro' || user.plan === 'influencer' ? 1000 : 10;
 
-        if (!user) {
-          throw new HttpException(
-            'Utilisateur non trouvé',
-            HttpStatus.UNAUTHORIZED,
-          );
-        }
-
-        // Créer l'usage
         usage = await this.prisma.usage.create({
           data: {
             userId: userId,
             commentsUsed: 0,
             regenerationsUsed: 0,
-            commentsQuota: user.plan === 'pro' ? 1000 : 10,
-            regenerationsQuota: user.plan === 'pro' ? 1000 : 10,
+            commentsQuota: quotas,
+            regenerationsQuota: quotas,
           },
         });
       }
