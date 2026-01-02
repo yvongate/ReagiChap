@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,78 +7,52 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ============================================
-// MODÈLES REAGICHAP - AUTHENTIFICATION LINKEDIN
-// ============================================
-
-// Utilisateur connecté via LinkedIn OAuth
 model User {
-  id          String   @id @default(uuid())
-
-  // LinkedIn OAuth (1 compte LinkedIn = 1 compte Reagichap)
-  linkedinId  String   @unique // ID LinkedIn unique
-  email       String   @unique
-  name        String?
-  picture     String?  // Photo de profil LinkedIn
-
-  // Plan & Abonnement
-  plan                 String   @default("beta") // "beta", "influencer" ou "pro"
-  influencerExpiresAt  DateTime? // Date d'expiration pour le plan influencer
-
-  // Timestamps
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  // Relations
-  comments    Comment[]
-  usage       Usage?
+  id                  String    @id @default(uuid())
+  linkedinId          String    @unique
+  email               String    @unique
+  name                String?
+  picture             String?
+  plan                String    @default("beta")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  influencerExpiresAt DateTime?
+  comments            Comment[]
+  usage               Usage?
 
   @@map("users")
 }
 
-// Gestion des quotas quotidiens et mensuels
 model Usage {
-  id                  String   @id @default(uuid())
-  userId              String   @unique
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  // Compteurs quotidiens (reset chaque jour à minuit)
-  dailyCommentsUsed        Int      @default(0)
-  dailyRegenerationsUsed   Int      @default(0)
-
-  // Compteurs mensuels (reset le 1er du mois pour influencer/pro)
-  monthlyCommentsUsed      Int      @default(0)
-  monthlyRegenerationsUsed Int      @default(0)
-
-  // Quotas selon le plan
-  dailyCommentsQuota       Int      @default(10)   // Beta: 10/jour, Influencer/Pro: 32/jour
-  dailyRegenerationsQuota  Int      @default(10)   // Beta: 10/jour, Influencer/Pro: 32/jour
-  monthlyCommentsQuota     Int      @default(300)  // Beta: 300/mois (10*30), Influencer/Pro: 1000/mois
-  monthlyRegenerationsQuota Int     @default(300)  // Beta: 300/mois (10*30), Influencer/Pro: 1000/mois
-
-  // Reset automatique
-  lastDailyResetAt    DateTime @default(now())
-  lastMonthlyResetAt  DateTime @default(now())
-
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id                        String   @id @default(uuid())
+  userId                    String   @unique
+  dailyCommentsUsed         Int      @default(0)
+  dailyRegenerationsUsed    Int      @default(0)
+  dailyCommentsQuota        Int      @default(10)
+  dailyRegenerationsQuota   Int      @default(10)
+  lastDailyResetAt          DateTime @default(now())
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+  monthlyCommentsUsed       Int      @default(0)
+  monthlyRegenerationsUsed  Int      @default(0)
+  monthlyCommentsQuota      Int      @default(300)
+  monthlyRegenerationsQuota Int      @default(300)
+  lastMonthlyResetAt        DateTime @default(now())
+  user                      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("usage")
 }
 
-// Historique des commentaires générés
 model Comment {
   id        String   @id @default(uuid())
   userId    String
+  postUrl   String
+  type      String
+  content   String
+  createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  postUrl   String   // URL du post LinkedIn
-  type      String   // "normal", "question", "punchy"
-  content   String   @db.Text
-
-  createdAt DateTime @default(now())
-
-  @@map("comments")
   @@index([userId])
   @@index([createdAt])
+  @@map("comments")
 }
