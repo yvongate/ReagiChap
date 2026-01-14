@@ -1568,96 +1568,119 @@ async function loadThemePosts(themeId, container) {
     }
 
     container.innerHTML = posts.map(post => {
-      const shortContent = post.postContent.substring(0, 300);
-      const hasMore = post.postContent.length > 300;
+      // Format compact par défaut - 120 caractères max
+      const shortContent = post.postContent.substring(0, 120);
+      const hasMore = post.postContent.length > 120;
 
       // Séparer le nom et le titre si présents
       const authorLines = post.postAuthor.split('\n');
       const authorName = authorLines[0];
       const authorTitle = authorLines[1] || '';
 
-      // Échapper le HTML et conserver les retours à la ligne
-      const escapeHtml = (text) => {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML.replace(/\n/g, '<br>');
-      };
+      // Image miniature
+      const thumbnail = post.postImages && post.postImages.length > 0 ? post.postImages[0] : null;
 
       return `
-        <div class="reagichap-saved-post" style="padding: 16px; border: 1px solid #e6e6e6; border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: background 0.2s; background: white;" data-post-url="${post.postUrl}">
-          <div style="display: flex; gap: 12px; align-items: start;">
+        <div class="reagichap-saved-post-compact" data-post-id="${post.id}" data-post-url="${post.postUrl}" style="padding: 12px; border: 1px solid #e6e6e6; border-radius: 8px; margin-bottom: 8px; background: white; cursor: pointer; transition: background 0.2s;">
+          <!-- Header compact -->
+          <div style="display: flex; gap: 10px; align-items: start; margin-bottom: 8px;">
             ${post.postAuthorImage ? `
-              <img src="${post.postAuthorImage}" alt="${authorName}" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
+              <img src="${post.postAuthorImage}" alt="${authorName}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
             ` : `
-              <div style="width: 48px; height: 48px; border-radius: 50%; background: #0073b1; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px; flex-shrink: 0;">
+              <div style="width: 40px; height: 40px; border-radius: 50%; background: #0073b1; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; flex-shrink: 0;">
                 ${authorName.charAt(0).toUpperCase()}
               </div>
             `}
             <div style="flex: 1; min-width: 0;">
-              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
-                <div>
-                  <div style="font-weight: 600; font-size: 14px; color: #000; margin-bottom: 2px;">${authorName}</div>
-                  ${authorTitle ? `
-                    <div style="font-size: 12px; color: #666; line-height: 1.3; margin-bottom: 2px;">${authorTitle}</div>
-                  ` : ''}
-                  <div style="font-size: 12px; color: #666;">
-                    ${new Date(post.savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
-                  </div>
-                </div>
-                <button class="reagichap-delete-post-btn" data-post-id="${post.id}" style="background: #fff; border: 1px solid #ddd; color: #666; border-radius: 4px; padding: 4px 8px; font-size: 18px; cursor: pointer; flex-shrink: 0; line-height: 1;">
-                  ✕
-                </button>
+              <div style="font-weight: 600; font-size: 13px; color: #000; line-height: 1.3;">${authorName}</div>
+              ${authorTitle ? `
+                <div style="font-size: 11px; color: #666; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${authorTitle}</div>
+              ` : ''}
+              <div style="font-size: 11px; color: #999; margin-top: 2px;">
+                ${new Date(post.savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
               </div>
+            </div>
+            <button class="reagichap-delete-post-btn" data-post-id="${post.id}" style="background: none; border: none; color: #999; font-size: 16px; cursor: pointer; padding: 4px;">
+              ✕
+            </button>
+          </div>
 
-              <div class="post-content-preview" style="font-size: 14px; color: #000; line-height: 1.5; word-wrap: break-word; white-space: pre-wrap;">
-                ${hasMore ? escapeHtml(shortContent) + '...' : escapeHtml(post.postContent)}
+          <!-- Contenu compact avec miniature -->
+          <div style="display: flex; gap: 10px;">
+            ${thumbnail ? `
+              <img src="${thumbnail}" alt="Post" style="width: 70px; height: 70px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">
+            ` : ''}
+            <div style="flex: 1; min-width: 0;">
+              <div class="post-content-compact" style="font-size: 13px; color: #333; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
+                ${shortContent}${hasMore ? '...' : ''}
               </div>
               ${hasMore ? `
-                <button class="reagichap-see-more-btn" style="background: none; border: none; color: #0073b1; font-size: 14px; cursor: pointer; padding: 4px 0; margin-top: 4px; font-weight: 600;">
+                <button class="reagichap-expand-post-btn" style="background: none; border: none; color: #0073b1; font-size: 12px; cursor: pointer; padding: 0; margin-top: 4px; font-weight: 600;">
                   ...voir plus
                 </button>
-                <div class="post-content-full" style="display: none; font-size: 14px; color: #000; line-height: 1.5; word-wrap: break-word; white-space: pre-wrap;">
-                  ${escapeHtml(post.postContent)}
-                </div>
-              ` : ''}
-              ${post.postImages && post.postImages.length > 0 ? `
-                <div style="margin-top: 12px; display: grid; grid-template-columns: ${post.postImages.length === 1 ? '1fr' : post.postImages.length === 2 ? '1fr 1fr' : '1fr 1fr'}; gap: 8px;">
-                  ${post.postImages.slice(0, 4).map(img => `
-                    <img src="${img}" alt="Image du post" style="width: 100%; border-radius: 8px; display: block; object-fit: cover; ${post.postImages.length > 1 ? 'height: 200px;' : 'height: auto;'}">
-                  `).join('')}
-                  ${post.postImages.length > 4 ? `
-                    <div style="position: relative; grid-column: 2; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: #666; height: 200px;">
-                      +${post.postImages.length - 4}
-                    </div>
-                  ` : ''}
-                </div>
               ` : ''}
             </div>
+          </div>
+
+          <!-- Vue développée (cachée par défaut) -->
+          <div class="post-expanded-view" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee;">
+            <div class="post-content-full" style="font-size: 14px; color: #000; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; margin-bottom: 12px;">
+              ${post.postContent}
+            </div>
+            ${post.postImages && post.postImages.length > 0 ? `
+              <div style="display: grid; grid-template-columns: ${post.postImages.length === 1 ? '1fr' : '1fr 1fr'}; gap: 8px;">
+                ${post.postImages.slice(0, 4).map(img => `
+                  <img src="${img}" alt="Image" style="width: 100%; border-radius: 8px; object-fit: cover; ${post.postImages.length > 1 ? 'height: 180px;' : 'height: auto;'}">
+                `).join('')}
+                ${post.postImages.length > 4 ? `
+                  <div style="background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; color: #666; height: 180px;">
+                    +${post.postImages.length - 4}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+            <button class="reagichap-collapse-post-btn" style="background: none; border: none; color: #0073b1; font-size: 12px; cursor: pointer; padding: 0; margin-top: 8px; font-weight: 600;">
+              Réduire
+            </button>
           </div>
         </div>
       `;
     }).join('');
 
-    // Event listeners pour "voir plus"
-    container.querySelectorAll('.reagichap-see-more-btn').forEach(btn => {
+    // Event listeners pour "voir plus" (expand)
+    container.querySelectorAll('.reagichap-expand-post-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const savedPost = btn.closest('.reagichap-saved-post');
-        const preview = savedPost.querySelector('.post-content-preview');
-        const full = savedPost.querySelector('.post-content-full');
+        const postCard = btn.closest('.reagichap-saved-post-compact');
+        const compactContent = postCard.querySelector('.post-content-compact').parentElement.parentElement;
+        const expandedView = postCard.querySelector('.post-expanded-view');
 
-        preview.style.display = 'none';
-        full.style.display = 'block';
-        btn.style.display = 'none';
+        compactContent.style.display = 'none';
+        expandedView.style.display = 'block';
       });
     });
 
-    // Event listeners pour ouvrir le post LinkedIn
-    container.querySelectorAll('.reagichap-saved-post').forEach(postEl => {
+    // Event listeners pour "réduire" (collapse)
+    container.querySelectorAll('.reagichap-collapse-post-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const postCard = btn.closest('.reagichap-saved-post-compact');
+        const compactContent = postCard.querySelectorAll('div[style*="display: flex"]')[1]; // Le deuxième div flex (contenu compact)
+        const expandedView = postCard.querySelector('.post-expanded-view');
+
+        compactContent.parentElement.style.display = 'block';
+        expandedView.style.display = 'none';
+      });
+    });
+
+    // Event listeners pour ouvrir le post LinkedIn (clic sur le card)
+    container.querySelectorAll('.reagichap-saved-post-compact').forEach(postEl => {
       postEl.addEventListener('click', (e) => {
-        // Ne pas ouvrir si on clique sur le bouton supprimer ou voir plus
+        // Ne pas ouvrir si on clique sur les boutons
         if (e.target.classList.contains('reagichap-delete-post-btn') ||
-            e.target.classList.contains('reagichap-see-more-btn')) {
+            e.target.classList.contains('reagichap-expand-post-btn') ||
+            e.target.classList.contains('reagichap-collapse-post-btn') ||
+            e.target.tagName === 'BUTTON') {
           return;
         }
         const postUrl = postEl.getAttribute('data-post-url');
@@ -1864,14 +1887,26 @@ function extractPostData(postElement) {
     let authorName = 'Auteur inconnu';
     let authorTitle = '';
 
-    const authorElement = postElement.querySelector('.update-components-actor__name span[aria-hidden="true"]') ||
-                         postElement.querySelector('.update-components-actor__name') ||
-                         postElement.querySelector('.feed-shared-actor__name') ||
-                         postElement.querySelector('[data-control-name="actor"] span[dir="ltr"]');
+    // Essayer différents sélecteurs de nom d'auteur
+    const authorSelectors = [
+      '.update-components-actor__name span[aria-hidden="true"]',
+      '.update-components-actor__name',
+      '.feed-shared-actor__name span',
+      '.feed-shared-actor__name',
+      '.feed-shared-actor__title',
+      '[data-control-name="actor"] span[dir="ltr"]',
+      '.app-aware-link span[dir="ltr"]',
+      '.update-components-actor a[data-control-name="actor"]',
+      '.feed-shared-actor a.app-aware-link span'
+    ];
 
-    if (authorElement) {
-      authorName = authorElement.innerText.trim();
-      console.log('✅ Auteur trouvé:', authorName);
+    for (const selector of authorSelectors) {
+      const element = postElement.querySelector(selector);
+      if (element && element.innerText && element.innerText.trim()) {
+        authorName = element.innerText.trim();
+        console.log('✅ Auteur trouvé avec sélecteur:', selector, '→', authorName);
+        break;
+      }
     }
 
     // Titre professionnel de l'auteur
@@ -2127,6 +2162,9 @@ async function openThemeSelectionModal(postData, bookmarkBtn) {
         bookmarkBtn.querySelector('.bookmark-icon-filled').style.display = 'block';
 
         closeModal();
+
+        // Recharger les thèmes pour mettre à jour le comptage
+        await loadSavedPostsData();
 
         // Afficher une confirmation
         showNotification('Post enregistré avec succès !');
