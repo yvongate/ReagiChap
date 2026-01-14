@@ -2091,48 +2091,72 @@ function extractPostData(postElement) {
                           img.closest('.comments-comment-social-bar') ||
                           img.closest('[data-test-id="comments-list"]');
 
-      // Vérifier si c'est une photo de profil (classes spécifiques)
-      const isProfilePic = img.classList.contains('ivm-view-attr__img--centered') ||
-                          img.classList.contains('presence-entity__image') ||
-                          img.classList.contains('EntityPhoto-circle') ||
-                          img.classList.contains('feed-shared-actor__avatar-image') ||
-                          img.closest('.feed-shared-actor__avatar') ||
-                          img.closest('.update-components-actor__image') ||
-                          img.closest('.artdeco-entity-image');
+      // Vérifier si l'image est dans le CONTENU du post (zones de contenu)
+      const isInPostContent = img.closest('.feed-shared-update-v2__description') ||
+                             img.closest('.feed-shared-inline-show-more-text') ||
+                             img.closest('.feed-shared-image__container') ||
+                             img.closest('.feed-shared-image') ||
+                             img.closest('.update-components-image') ||
+                             img.closest('.feed-shared-update-v2__content') ||
+                             img.classList.contains('feed-shared-image__image');
 
-      // Vérifier la taille de l'image (les avatars sont généralement petits)
+      // Vérifier si c'est une photo de profil de l'auteur du post (dans le header)
+      const isAuthorAvatar = img.closest('.feed-shared-actor__avatar') ||
+                            img.closest('.update-components-actor__image') ||
+                            img.closest('.update-components-actor__avatar');
+
+      // Vérifier la taille de l'image (les avatars sont généralement petits ≤ 56px)
       const isSmallAvatar = (img.width > 0 && img.width <= 56) || (img.height > 0 && img.height <= 56);
+
+      // URL contient des indices sur le type d'image
+      const urlIndicatesAvatar = img.src.includes('profile-displayphoto-shrink') ||
+                                img.src.includes('profile-displayphoto-scale');
+
+      // URL contient des indices que c'est une image de post
+      const urlIndicatesPostImage = img.src.includes('feedshare') ||
+                                   img.src.includes('videocover');
 
       console.log('🔍 Image:', img.src.substring(0, 80), {
         isInComments,
-        isProfilePic,
+        isInPostContent,
+        isAuthorAvatar,
         isSmallAvatar,
+        urlIndicatesAvatar,
+        urlIndicatesPostImage,
         width: img.width,
         height: img.height,
         classes: img.className
       });
 
-      // Exclure:
-      // - Les photos de profil de l'auteur
-      // - Les images dans les commentaires
-      // - Les photos de profil (basé sur classes)
-      // - Les petits avatars (basé sur taille)
-      // - Les data:image
-      if (img.src &&
-          !img.src.includes('data:image') &&
-          !postImages.includes(img.src) &&
-          img.src !== authorImage &&
-          !isInComments &&
-          !isProfilePic &&
-          !isSmallAvatar) {
+      // Logique améliorée :
+      // INCLURE si :
+      // - C'est dans le contenu du post OU l'URL indique que c'est une image de post
+      // - ET ce n'est PAS la photo de l'auteur
+      // - ET ce n'est pas dans les commentaires
+      // EXCLURE si :
+      // - C'est un petit avatar
+      // - OU c'est dans la zone avatar de l'auteur
+      // - OU c'est la même URL que la photo de l'auteur
+
+      const shouldInclude = img.src &&
+                           !img.src.includes('data:image') &&
+                           !postImages.includes(img.src) &&
+                           img.src !== authorImage &&
+                           !isInComments &&
+                           (isInPostContent || urlIndicatesPostImage) &&
+                           !isAuthorAvatar &&
+                           !(isSmallAvatar && urlIndicatesAvatar);
+
+      if (shouldInclude) {
         postImages.push(img.src);
-        console.log('✅ Image extraite:', img.src);
+        console.log('✅✅✅ Image extraite:', img.src);
       } else {
         console.log('❌ Image exclue:', {
           sameAsAuthor: img.src === authorImage,
-          isInComments,
-          isProfilePic,
-          isSmallAvatar
+          isInComments: !!isInComments,
+          isAuthorAvatar,
+          isSmallAvatar,
+          notInPostContent: !isInPostContent && !urlIndicatesPostImage
         });
       }
     });
