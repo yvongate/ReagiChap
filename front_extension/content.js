@@ -187,14 +187,17 @@ styleElement.textContent = `
     border: none !important;
     background: transparent !important;
     transition: all 0.2s ease !important;
-    color: rgba(0, 0, 0, 0.6) !important;
+    color: #ff6b35 !important;
   }
   .reagichap-bookmark-button:hover {
-    background-color: rgba(0, 0, 0, 0.08) !important;
+    background-color: rgba(255, 107, 53, 0.1) !important;
     border-radius: 4px !important;
   }
   .reagichap-bookmark-button.saved {
     color: #0073b1 !important;
+  }
+  .reagichap-bookmark-button.saved:hover {
+    background-color: rgba(0, 115, 177, 0.1) !important;
   }
   .reagichap-bookmark-button svg {
     width: 20px !important;
