@@ -7,6 +7,7 @@ async function bootstrap() {
   // Configuration CORS dynamique selon l'environnement
   const allowedOrigins: (string | RegExp)[] = [
     /^chrome-extension:\/\//,  // Toutes les extensions Chrome
+    'https://www.linkedin.com',  // Content scripts injectés dans LinkedIn
   ];
 
   // Ajouter les URLs frontend selon l'environnement
