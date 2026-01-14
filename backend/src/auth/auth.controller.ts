@@ -120,7 +120,7 @@ export class AuthController {
               <div class="checkmark">✅</div>
               <h1>Authentification réussie !</h1>
               <p>Bienvenue ${user.name} 👋</p>
-              <p>Vous pouvez fermer cette fenêtre ou elle se fermera dans <span id="countdown">10</span> secondes...</p>
+              <p>Cette fenêtre se fermera dans <span id="countdown">3</span> secondes...</p>
               <button id="close-btn" style="margin-top: 20px; padding: 12px 24px; background: white; color: #667eea; border: 2px solid white; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px;">
                 Fermer maintenant
               </button>
@@ -171,24 +171,50 @@ export class AuthController {
                 }
               }
 
+              // Fonction pour tenter de fermer la fenêtre
+              function tryToClose() {
+                // Essayer de fermer
+                window.close();
+
+                // Si on est toujours là après 500ms, c'est que window.close() a échoué
+                setTimeout(() => {
+                  // Vérifier si la fenêtre est toujours ouverte
+                  if (!document.hidden) {
+                    // Afficher un message alternatif
+                    document.querySelector('.container').innerHTML = `
+                      <div class="checkmark">✅</div>
+                      <h1>Authentification réussie !</h1>
+                      <p>Bienvenue ${user.name} 👋</p>
+                      <p style="margin-top: 20px; font-size: 18px; font-weight: bold;">
+                        Vous pouvez fermer cet onglet manuellement
+                      </p>
+                      <p style="margin-top: 10px; color: rgba(255,255,255,0.8);">
+                        (Appuyez sur Ctrl+W ou ⌘+W, ou fermez l'onglet)
+                      </p>
+                    `;
+                  }
+                }, 500);
+              }
+
               // Countdown timer
-              let timeLeft = 10;
+              let timeLeft = 3;
               const countdownEl = document.getElementById('countdown');
               countdownEl.textContent = timeLeft;
 
               const interval = setInterval(() => {
                 timeLeft--;
-                countdownEl.textContent = timeLeft;
-                if (timeLeft <= 0) {
+                if (timeLeft > 0) {
+                  countdownEl.textContent = timeLeft;
+                } else {
                   clearInterval(interval);
-                  window.close();
+                  tryToClose();
                 }
               }, 1000);
 
               // Bouton de fermeture manuel
               document.getElementById('close-btn').addEventListener('click', () => {
                 clearInterval(interval);
-                window.close();
+                tryToClose();
               });
             </script>
           </body>
