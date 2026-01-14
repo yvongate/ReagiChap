@@ -1257,7 +1257,7 @@ function createSidePanel() {
             </div>
           </div>
 
-          <div style="text-align: center; padding: 40px 20px; color: #999; font-size: 14px;">
+          <div id="reagichap-posts-not-logged" style="text-align: center; padding: 40px 20px; color: #999; font-size: 14px;">
             <p>Connectez-vous pour voir vos posts sauvegardés</p>
           </div>
         </div>
@@ -1391,9 +1391,11 @@ async function updateAuthStatus() {
     // Afficher les sections de thèmes et posts sauvegardés
     const themesSection = document.getElementById('reagichap-themes-section');
     const savedPostsSection = document.getElementById('reagichap-saved-posts-section');
+    const postsNotLogged = document.getElementById('reagichap-posts-not-logged');
 
     if (themesSection) themesSection.classList.remove('reagichap-hidden');
     if (savedPostsSection) savedPostsSection.classList.remove('reagichap-hidden');
+    if (postsNotLogged) postsNotLogged.style.display = 'none';
 
     // Charger les thèmes et posts sauvegardés
     await loadSavedPostsData();
@@ -1501,12 +1503,17 @@ function displaySavedPosts(themes) {
 
   savedPostsList.innerHTML = themes.map((theme, index) => `
     <div class="reagichap-theme-accordion" data-theme-id="${theme.id}" style="margin-bottom: 12px;">
-      <div class="reagichap-theme-header" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f5f5f5; border-radius: 8px; cursor: pointer;">
-        <div>
+      <div class="reagichap-theme-header" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f5f5f5; border-radius: 8px;">
+        <div style="flex: 1; cursor: pointer;">
           <span style="font-weight: 600; font-size: 14px;">${theme.name}</span>
           <span style="margin-left: 8px; color: #666; font-size: 12px;">(${theme.postsCount} posts)</span>
         </div>
-        <span class="reagichap-accordion-icon" style="font-size: 18px;">▶</span>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button class="reagichap-delete-theme-btn" data-theme-id="${theme.id}" style="background: none; border: none; color: #c62828; font-size: 14px; cursor: pointer; padding: 4px; display: flex; align-items: center;" title="Supprimer le thème">
+            🗑️
+          </button>
+          <span class="reagichap-accordion-icon" style="font-size: 18px; cursor: pointer;">▶</span>
+        </div>
       </div>
       <div class="reagichap-theme-posts" style="display: none; padding: 12px 0; max-height: 400px; overflow-y: auto;">
         <div style="text-align: center; padding: 20px; color: #999; font-size: 14px;">
@@ -1518,7 +1525,12 @@ function displaySavedPosts(themes) {
 
   // Event listeners pour l'accordéon
   savedPostsList.querySelectorAll('.reagichap-theme-header').forEach((header) => {
-    header.addEventListener('click', async () => {
+    header.addEventListener('click', async (e) => {
+      // Ne pas ouvrir/fermer si on clique sur le bouton supprimer
+      if (e.target.classList.contains('reagichap-delete-theme-btn') || e.target.closest('.reagichap-delete-theme-btn')) {
+        return;
+      }
+
       const accordion = header.closest('.reagichap-theme-accordion');
       const postsContainer = accordion.querySelector('.reagichap-theme-posts');
       const icon = header.querySelector('.reagichap-accordion-icon');
@@ -1535,6 +1547,44 @@ function displaySavedPosts(themes) {
         // Fermer
         postsContainer.style.display = 'none';
         icon.textContent = '▶';
+      }
+    });
+  });
+
+  // Event listeners pour supprimer un thème
+  savedPostsList.querySelectorAll('.reagichap-delete-theme-btn').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const themeId = btn.getAttribute('data-theme-id');
+      const themeName = btn.closest('.reagichap-theme-accordion').querySelector('span').textContent;
+
+      if (!confirm(`Voulez-vous vraiment supprimer le thème "${themeName}" et tous ses posts ?`)) {
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳';
+
+      try {
+        const token = await getStoredToken();
+        const response = await fetch(`${BACKEND_URL}/saved-posts/themes/${themeId}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error('Erreur lors de la suppression');
+        }
+
+        // Recharger la liste
+        await loadSavedPostsData();
+        showNotification('Thème supprimé avec succès');
+      } catch (error) {
+        alert(`Erreur: ${error.message}`);
+        btn.disabled = false;
+        btn.textContent = '🗑️';
       }
     });
   });
@@ -1606,7 +1656,7 @@ async function loadThemePosts(themeId, container) {
           </div>
 
           <!-- Contenu compact avec miniature -->
-          <div style="display: flex; gap: 10px;">
+          <div class="post-compact-content" style="display: flex; gap: 10px;">
             ${thumbnail ? `
               <img src="${thumbnail}" alt="Post" style="width: 70px; height: 70px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">
             ` : ''}
@@ -1665,10 +1715,10 @@ async function loadThemePosts(themeId, container) {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const postCard = btn.closest('.reagichap-saved-post-compact');
-        const compactContent = postCard.querySelectorAll('div[style*="display: flex"]')[1]; // Le deuxième div flex (contenu compact)
+        const compactContent = postCard.querySelector('.post-compact-content');
         const expandedView = postCard.querySelector('.post-expanded-view');
 
-        compactContent.parentElement.style.display = 'block';
+        if (compactContent) compactContent.style.display = 'flex';
         expandedView.style.display = 'none';
       });
     });
@@ -1890,22 +1940,46 @@ function extractPostData(postElement) {
     // Essayer différents sélecteurs de nom d'auteur
     const authorSelectors = [
       '.update-components-actor__name span[aria-hidden="true"]',
+      '.update-components-actor__name span[dir="ltr"]',
       '.update-components-actor__name',
+      '.feed-shared-actor__name span[aria-hidden="true"]',
       '.feed-shared-actor__name span',
       '.feed-shared-actor__name',
+      '.feed-shared-actor__title span',
       '.feed-shared-actor__title',
       '[data-control-name="actor"] span[dir="ltr"]',
       '.app-aware-link span[dir="ltr"]',
-      '.update-components-actor a[data-control-name="actor"]',
-      '.feed-shared-actor a.app-aware-link span'
+      '.update-components-actor a[data-control-name="actor"] span',
+      '.feed-shared-actor a.app-aware-link span',
+      '[aria-label*="View"][aria-label*="profile"] span'
     ];
 
     for (const selector of authorSelectors) {
       const element = postElement.querySelector(selector);
       if (element && element.innerText && element.innerText.trim()) {
-        authorName = element.innerText.trim();
-        console.log('✅ Auteur trouvé avec sélecteur:', selector, '→', authorName);
-        break;
+        const text = element.innerText.trim();
+        // Éviter les textes trop longs ou qui contiennent des emojis de suivi
+        if (text.length < 100 && !text.includes('•') && !text.includes('Following')) {
+          authorName = text;
+          console.log('✅ Auteur trouvé avec sélecteur:', selector, '→', authorName);
+          break;
+        }
+      }
+    }
+
+    // Si toujours pas trouvé, essayer aria-label
+    if (authorName === 'Auteur inconnu') {
+      const actorLink = postElement.querySelector('a[aria-label*="View"]');
+      if (actorLink) {
+        const ariaLabel = actorLink.getAttribute('aria-label');
+        if (ariaLabel) {
+          // Extraire le nom depuis "View NAME's profile"
+          const match = ariaLabel.match(/View (.+)'s profile/i);
+          if (match && match[1]) {
+            authorName = match[1];
+            console.log('✅ Auteur trouvé depuis aria-label:', authorName);
+          }
+        }
       }
     }
 
@@ -1948,10 +2022,14 @@ function extractPostData(postElement) {
     // Images et vidéos du post
     const postImages = [];
 
-    // Extraire les images
+    // Extraire les images (en excluant la photo de profil de l'auteur)
     const imageElements = postElement.querySelectorAll('.feed-shared-image__image, .feed-shared-image__container img, img[src*="media.licdn.com"]');
     imageElements.forEach((img) => {
-      if (img.src && !img.src.includes('data:image') && !postImages.includes(img.src)) {
+      // Exclure la photo de profil de l'auteur
+      if (img.src &&
+          !img.src.includes('data:image') &&
+          !postImages.includes(img.src) &&
+          img.src !== authorImage) {
         postImages.push(img.src);
         console.log('✅ Image extraite:', img.src);
       }
