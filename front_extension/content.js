@@ -1546,10 +1546,15 @@ async function loadThemePosts(themeId, container) {
                 </div>
               ` : ''}
               ${post.postImages && post.postImages.length > 0 ? `
-                <div style="margin-top: 12px;">
-                  ${post.postImages.slice(0, 1).map(img => `
-                    <img src="${img}" alt="Image du post" style="max-width: 100%; border-radius: 8px; display: block;">
+                <div style="margin-top: 12px; display: grid; grid-template-columns: ${post.postImages.length === 1 ? '1fr' : post.postImages.length === 2 ? '1fr 1fr' : '1fr 1fr'}; gap: 8px;">
+                  ${post.postImages.slice(0, 4).map(img => `
+                    <img src="${img}" alt="Image du post" style="width: 100%; border-radius: 8px; display: block; object-fit: cover; ${post.postImages.length > 1 ? 'height: 200px;' : 'height: auto;'}">
                   `).join('')}
+                  ${post.postImages.length > 4 ? `
+                    <div style="position: relative; grid-column: 2; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: #666; height: 200px;">
+                      +${post.postImages.length - 4}
+                    </div>
+                  ` : ''}
                 </div>
               ` : ''}
             </div>
@@ -1830,12 +1835,33 @@ function extractPostData(postElement) {
     // Titre du post (premiers 100 caractères)
     const postTitle = postContent.substring(0, 100) + (postContent.length > 100 ? '...' : '');
 
-    // Images du post
+    // Images et vidéos du post
     const postImages = [];
-    const imageElements = postElement.querySelectorAll('.feed-shared-image__image, .feed-shared-image__container img');
+
+    // Extraire les images
+    const imageElements = postElement.querySelectorAll('.feed-shared-image__image, .feed-shared-image__container img, img[src*="media.licdn.com"]');
     imageElements.forEach((img) => {
-      if (img.src && !img.src.includes('data:image')) {
+      if (img.src && !img.src.includes('data:image') && !postImages.includes(img.src)) {
         postImages.push(img.src);
+        console.log('✅ Image extraite:', img.src);
+      }
+    });
+
+    // Extraire les vidéos (thumbnail ou URL)
+    const videoElements = postElement.querySelectorAll('video, .feed-shared-external-video__image');
+    videoElements.forEach((video) => {
+      if (video.tagName === 'VIDEO' && video.poster) {
+        // Utiliser le poster de la vidéo
+        if (!postImages.includes(video.poster)) {
+          postImages.push(video.poster);
+          console.log('✅ Poster vidéo extrait:', video.poster);
+        }
+      } else if (video.tagName === 'IMG' && video.src) {
+        // Thumbnail de vidéo externe
+        if (!postImages.includes(video.src)) {
+          postImages.push(video.src);
+          console.log('✅ Thumbnail vidéo extrait:', video.src);
+        }
       }
     });
 
