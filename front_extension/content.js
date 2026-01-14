@@ -1364,7 +1364,7 @@ async function loadSavedPostsData() {
         themeMessage.textContent = '';
 
         try {
-          const createResponse = await fetch(`${backendUrl}/saved-posts/themes`, {
+          const createResponse = await fetch(`${BACKEND_URL}/saved-posts/themes`, {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${token}`,
@@ -1912,7 +1912,7 @@ async function openThemeSelectionModal(postData, bookmarkBtn) {
       saveBtn.textContent = 'Enregistrement...';
 
       try {
-        const saveResponse = await fetch(`${backendUrl}/saved-posts/posts`, {
+        const saveResponse = await fetch(`${BACKEND_URL}/saved-posts/posts`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
