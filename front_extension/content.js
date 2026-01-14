@@ -1937,51 +1937,107 @@ function extractPostData(postElement) {
     let authorName = 'Auteur inconnu';
     let authorTitle = '';
 
-    // Essayer différents sélecteurs de nom d'auteur
+    console.log('🔍 DEBUT EXTRACTION AUTEUR - Post element:', postElement);
+
+    // Essayer différents sélecteurs de nom d'auteur (du plus spécifique au plus général)
     const authorSelectors = [
+      // Sélecteurs pour les posts standards
       '.update-components-actor__name span[aria-hidden="true"]',
       '.update-components-actor__name span[dir="ltr"]',
+      '.update-components-actor__name span:first-child',
       '.update-components-actor__name',
+
+      // Sélecteurs feed-shared
       '.feed-shared-actor__name span[aria-hidden="true"]',
-      '.feed-shared-actor__name span',
+      '.feed-shared-actor__name span[dir="ltr"]',
+      '.feed-shared-actor__name span:first-child',
       '.feed-shared-actor__name',
+
+      // Sélecteurs via lien profil
+      '.update-components-actor__container a[href*="/in/"] span[aria-hidden="true"]',
+      '.update-components-actor__container a[href*="/in/"] span',
+      '.feed-shared-actor__container a[href*="/in/"] span[aria-hidden="true"]',
+      '.feed-shared-actor__container a[href*="/in/"] span',
+
+      // Sélecteurs génériques
+      '[data-control-name="actor"] span[dir="ltr"]',
+      '[data-control-name="actor"] span[aria-hidden="true"]',
+      '[data-control-name="actor"] span',
+      '.app-aware-link[href*="/in/"] span[aria-hidden="true"]',
+      '.app-aware-link[href*="/in/"] span',
+
+      // Sélecteurs titre (parfois le nom est là)
       '.feed-shared-actor__title span',
       '.feed-shared-actor__title',
-      '[data-control-name="actor"] span[dir="ltr"]',
-      '.app-aware-link span[dir="ltr"]',
+
+      // Dernier recours
       '.update-components-actor a[data-control-name="actor"] span',
-      '.feed-shared-actor a.app-aware-link span',
-      '[aria-label*="View"][aria-label*="profile"] span'
+      '.feed-shared-actor a.app-aware-link span'
     ];
 
     for (const selector of authorSelectors) {
       const element = postElement.querySelector(selector);
+      console.log(`🔍 Test sélecteur "${selector}":`, element ? `Trouvé - innerText="${element.innerText}"` : 'Non trouvé');
+
       if (element && element.innerText && element.innerText.trim()) {
         const text = element.innerText.trim();
-        // Éviter les textes trop longs ou qui contiennent des emojis de suivi
-        if (text.length < 100 && !text.includes('•') && !text.includes('Following')) {
+        // Validation: texte court, pas de caractères spéciaux indésirables
+        if (text.length > 2 && text.length < 100 &&
+            !text.includes('•') &&
+            !text.includes('Following') &&
+            !text.includes('\n') &&
+            !text.match(/^\d+$/)) {  // Pas juste des chiffres
           authorName = text;
-          console.log('✅ Auteur trouvé avec sélecteur:', selector, '→', authorName);
+          console.log('✅✅✅ Auteur trouvé avec sélecteur:', selector, '→', authorName);
           break;
+        } else {
+          console.log('❌ Texte invalide:', text);
         }
       }
     }
 
     // Si toujours pas trouvé, essayer aria-label
     if (authorName === 'Auteur inconnu') {
-      const actorLink = postElement.querySelector('a[aria-label*="View"]');
-      if (actorLink) {
+      console.log('🔍 Essai aria-label...');
+      const actorLinks = postElement.querySelectorAll('a[aria-label*="View"]');
+      console.log('🔍 Liens trouvés avec aria-label:', actorLinks.length);
+
+      for (const actorLink of actorLinks) {
         const ariaLabel = actorLink.getAttribute('aria-label');
+        console.log('🔍 aria-label:', ariaLabel);
+
         if (ariaLabel) {
           // Extraire le nom depuis "View NAME's profile"
           const match = ariaLabel.match(/View (.+)'s profile/i);
           if (match && match[1]) {
             authorName = match[1];
-            console.log('✅ Auteur trouvé depuis aria-label:', authorName);
+            console.log('✅✅✅ Auteur trouvé depuis aria-label:', authorName);
+            break;
           }
         }
       }
     }
+
+    // Si toujours pas trouvé, essayer le href du profil
+    if (authorName === 'Auteur inconnu') {
+      console.log('🔍 Essai extraction depuis href...');
+      const profileLink = postElement.querySelector('a[href*="/in/"]');
+      if (profileLink) {
+        const href = profileLink.getAttribute('href');
+        console.log('🔍 Lien profil trouvé:', href);
+        // Extraire le slug du profil (ex: /in/john-doe/ → john-doe)
+        const match = href.match(/\/in\/([^\/\?]+)/);
+        if (match && match[1]) {
+          // Convertir john-doe en John Doe
+          authorName = match[1].split('-').map(word =>
+            word.charAt(0).toUpperCase() + word.slice(1)
+          ).join(' ');
+          console.log('✅ Auteur extrait depuis href:', authorName);
+        }
+      }
+    }
+
+    console.log('📊 RESULTAT FINAL AUTEUR:', authorName);
 
     // Titre professionnel de l'auteur
     const titleElement = postElement.querySelector('.update-components-actor__description') ||
@@ -2022,16 +2078,62 @@ function extractPostData(postElement) {
     // Images et vidéos du post
     const postImages = [];
 
-    // Extraire les images (en excluant la photo de profil de l'auteur)
+    // Extraire les images (en excluant la photo de profil de l'auteur ET des commentateurs)
     const imageElements = postElement.querySelectorAll('.feed-shared-image__image, .feed-shared-image__container img, img[src*="media.licdn.com"]');
+
+    console.log('🔍 Images trouvées:', imageElements.length);
+
     imageElements.forEach((img) => {
-      // Exclure la photo de profil de l'auteur
+      // Vérifier si l'image est dans la section commentaires
+      const isInComments = img.closest('.comments-comment-item') ||
+                          img.closest('.comments-comment-item__main-content') ||
+                          img.closest('.comments-comments-list') ||
+                          img.closest('.comments-comment-social-bar') ||
+                          img.closest('[data-test-id="comments-list"]');
+
+      // Vérifier si c'est une photo de profil (classes spécifiques)
+      const isProfilePic = img.classList.contains('ivm-view-attr__img--centered') ||
+                          img.classList.contains('presence-entity__image') ||
+                          img.classList.contains('EntityPhoto-circle') ||
+                          img.classList.contains('feed-shared-actor__avatar-image') ||
+                          img.closest('.feed-shared-actor__avatar') ||
+                          img.closest('.update-components-actor__image') ||
+                          img.closest('.artdeco-entity-image');
+
+      // Vérifier la taille de l'image (les avatars sont généralement petits)
+      const isSmallAvatar = (img.width > 0 && img.width <= 56) || (img.height > 0 && img.height <= 56);
+
+      console.log('🔍 Image:', img.src.substring(0, 80), {
+        isInComments,
+        isProfilePic,
+        isSmallAvatar,
+        width: img.width,
+        height: img.height,
+        classes: img.className
+      });
+
+      // Exclure:
+      // - Les photos de profil de l'auteur
+      // - Les images dans les commentaires
+      // - Les photos de profil (basé sur classes)
+      // - Les petits avatars (basé sur taille)
+      // - Les data:image
       if (img.src &&
           !img.src.includes('data:image') &&
           !postImages.includes(img.src) &&
-          img.src !== authorImage) {
+          img.src !== authorImage &&
+          !isInComments &&
+          !isProfilePic &&
+          !isSmallAvatar) {
         postImages.push(img.src);
         console.log('✅ Image extraite:', img.src);
+      } else {
+        console.log('❌ Image exclue:', {
+          sameAsAuthor: img.src === authorImage,
+          isInComments,
+          isProfilePic,
+          isSmallAvatar
+        });
       }
     });
 
