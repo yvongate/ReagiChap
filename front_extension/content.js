@@ -1493,46 +1493,66 @@ async function loadThemePosts(themeId, container) {
     }
 
     container.innerHTML = posts.map(post => {
-      const shortContent = post.postContent.substring(0, 200);
-      const hasMore = post.postContent.length > 200;
+      const shortContent = post.postContent.substring(0, 300);
+      const hasMore = post.postContent.length > 300;
+
+      // Séparer le nom et le titre si présents
+      const authorLines = post.postAuthor.split('\n');
+      const authorName = authorLines[0];
+      const authorTitle = authorLines[1] || '';
+
+      // Échapper le HTML et conserver les retours à la ligne
+      const escapeHtml = (text) => {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML.replace(/\n/g, '<br>');
+      };
 
       return `
-        <div class="reagichap-saved-post" style="padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s;" data-post-url="${post.postUrl}">
+        <div class="reagichap-saved-post" style="padding: 16px; border: 1px solid #e6e6e6; border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: background 0.2s; background: white;" data-post-url="${post.postUrl}">
           <div style="display: flex; gap: 12px; align-items: start;">
             ${post.postAuthorImage ? `
-              <img src="${post.postAuthorImage}" alt="${post.postAuthor}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+              <img src="${post.postAuthorImage}" alt="${authorName}" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">
             ` : `
-              <div style="width: 40px; height: 40px; border-radius: 50%; background: #0073b1; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px;">
-                ${post.postAuthor.charAt(0).toUpperCase()}
+              <div style="width: 48px; height: 48px; border-radius: 50%; background: #0073b1; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px; flex-shrink: 0;">
+                ${authorName.charAt(0).toUpperCase()}
               </div>
             `}
             <div style="flex: 1; min-width: 0;">
-              <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">${post.postAuthor}</div>
-              <div style="font-size: 12px; color: #666; margin-bottom: 8px;">
-                ${new Date(post.savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                <div>
+                  <div style="font-weight: 600; font-size: 14px; color: #000; margin-bottom: 2px;">${authorName}</div>
+                  ${authorTitle ? `
+                    <div style="font-size: 12px; color: #666; line-height: 1.3; margin-bottom: 2px;">${authorTitle}</div>
+                  ` : ''}
+                  <div style="font-size: 12px; color: #666;">
+                    ${new Date(post.savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+                  </div>
+                </div>
+                <button class="reagichap-delete-post-btn" data-post-id="${post.id}" style="background: #fff; border: 1px solid #ddd; color: #666; border-radius: 4px; padding: 4px 8px; font-size: 18px; cursor: pointer; flex-shrink: 0; line-height: 1;">
+                  ✕
+                </button>
               </div>
-              <div class="post-content-preview" style="font-size: 13px; color: #333; line-height: 1.4; word-wrap: break-word;">
-                ${shortContent}${hasMore ? '...' : ''}
+
+              <div class="post-content-preview" style="font-size: 14px; color: #000; line-height: 1.5; word-wrap: break-word; white-space: pre-wrap;">
+                ${hasMore ? escapeHtml(shortContent) + '...' : escapeHtml(post.postContent)}
               </div>
               ${hasMore ? `
-                <button class="reagichap-see-more-btn" style="background: none; border: none; color: #0073b1; font-size: 12px; cursor: pointer; padding: 4px 0; margin-top: 4px; font-weight: 600;">
-                  voir plus
+                <button class="reagichap-see-more-btn" style="background: none; border: none; color: #0073b1; font-size: 14px; cursor: pointer; padding: 4px 0; margin-top: 4px; font-weight: 600;">
+                  ...voir plus
                 </button>
-                <div class="post-content-full" style="display: none; font-size: 13px; color: #333; line-height: 1.4; margin-top: 8px; word-wrap: break-word;">
-                  ${post.postContent}
+                <div class="post-content-full" style="display: none; font-size: 14px; color: #000; line-height: 1.5; word-wrap: break-word; white-space: pre-wrap;">
+                  ${escapeHtml(post.postContent)}
                 </div>
               ` : ''}
               ${post.postImages && post.postImages.length > 0 ? `
-                <div style="margin-top: 8px;">
+                <div style="margin-top: 12px;">
                   ${post.postImages.slice(0, 1).map(img => `
-                    <img src="${img}" alt="Image du post" style="max-width: 100%; border-radius: 4px;">
+                    <img src="${img}" alt="Image du post" style="max-width: 100%; border-radius: 8px; display: block;">
                   `).join('')}
                 </div>
               ` : ''}
             </div>
-            <button class="reagichap-delete-post-btn" data-post-id="${post.id}" style="background: #ffebee; border: none; color: #c62828; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer; flex-shrink: 0;">
-              ✕
-            </button>
           </div>
         </div>
       `;
@@ -1713,31 +1733,99 @@ function addBookmarkButton(actionsBar, post) {
 // Fonction pour extraire les données d'un post LinkedIn
 function extractPostData(postElement) {
   try {
-    // URL du post
-    const postLink = postElement.querySelector('a[href*="/feed/update/"]') ||
-                     postElement.querySelector('a[data-control-name="background_details_click"]');
-    const postUrl = postLink ? postLink.href : null;
+    // Méthode principale: extraire l'URN du post (plus fiable)
+    let postUrl = null;
+    let urn = postElement.getAttribute('data-urn');
+
+    // Si l'URN n'est pas sur l'élément principal, chercher dans les enfants
+    if (!urn) {
+      const urnElement = postElement.querySelector('[data-urn]');
+      if (urnElement) {
+        urn = urnElement.getAttribute('data-urn');
+      }
+    }
+
+    // Extraire l'ID d'activité depuis l'URN
+    if (urn) {
+      console.log('🔍 URN trouvé:', urn);
+
+      // Format: urn:li:activity:123456789
+      if (urn.includes('activity:')) {
+        const activityId = urn.match(/activity:(\d+)/)?.[1];
+        if (activityId) {
+          postUrl = `https://www.linkedin.com/feed/update/urn:li:activity:${activityId}`;
+          console.log('✅ URL construite depuis URN:', postUrl);
+        }
+      }
+      // Format: urn:li:ugcPost:123456789
+      else if (urn.includes('ugcPost:')) {
+        const postId = urn.match(/ugcPost:(\d+)/)?.[1];
+        if (postId) {
+          postUrl = `https://www.linkedin.com/feed/update/urn:li:ugcPost:${postId}`;
+          console.log('✅ URL construite depuis URN ugcPost:', postUrl);
+        }
+      }
+      // Format: urn:li:share:123456789
+      else if (urn.includes('share:')) {
+        const shareId = urn.match(/share:(\d+)/)?.[1];
+        if (shareId) {
+          postUrl = `https://www.linkedin.com/feed/update/urn:li:share:${shareId}`;
+          console.log('✅ URL construite depuis URN share:', postUrl);
+        }
+      }
+    }
 
     if (!postUrl) {
-      console.error('❌ URL du post introuvable');
+      console.error('❌ Impossible de construire l\'URL depuis l\'URN', { urn, postElement });
       return null;
     }
 
-    // Auteur du post
-    const authorElement = postElement.querySelector('.update-components-actor__name') ||
-                         postElement.querySelector('.feed-shared-actor__name');
-    const authorName = authorElement ? authorElement.innerText.trim() : 'Auteur inconnu';
+    // Auteur du post - essayer plusieurs sélecteurs
+    let authorName = 'Auteur inconnu';
+    let authorTitle = '';
 
-    // Image de profil de l'auteur
-    const authorImageElement = postElement.querySelector('.update-components-actor__image') ||
-                              postElement.querySelector('.feed-shared-actor__avatar-image');
-    const authorImage = authorImageElement ? authorImageElement.src : null;
+    const authorElement = postElement.querySelector('.update-components-actor__name span[aria-hidden="true"]') ||
+                         postElement.querySelector('.update-components-actor__name') ||
+                         postElement.querySelector('.feed-shared-actor__name') ||
+                         postElement.querySelector('[data-control-name="actor"] span[dir="ltr"]');
 
-    // Contenu du post
+    if (authorElement) {
+      authorName = authorElement.innerText.trim();
+      console.log('✅ Auteur trouvé:', authorName);
+    }
+
+    // Titre professionnel de l'auteur
+    const titleElement = postElement.querySelector('.update-components-actor__description') ||
+                        postElement.querySelector('.feed-shared-actor__description');
+    if (titleElement) {
+      authorTitle = titleElement.innerText.trim();
+      console.log('✅ Titre auteur:', authorTitle);
+    }
+
+    // Image de profil de l'auteur - essayer plusieurs sélecteurs
+    let authorImage = null;
+    const authorImageElement = postElement.querySelector('.update-components-actor__image img') ||
+                              postElement.querySelector('.feed-shared-actor__avatar img') ||
+                              postElement.querySelector('.feed-shared-actor__avatar-image') ||
+                              postElement.querySelector('img.ivm-view-attr__img--centered');
+
+    if (authorImageElement) {
+      authorImage = authorImageElement.src;
+      console.log('✅ Image auteur:', authorImage);
+    }
+
+    // Contenu du post - extraire le HTML pour conserver le formatage
     const contentElement = postElement.querySelector('.feed-shared-update-v2__description') ||
-                          postElement.querySelector('.feed-shared-text__text-view') ||
+                          postElement.querySelector('.feed-shared-inline-show-more-text') ||
+                          postElement.querySelector('.feed-shared-text') ||
                           postElement.querySelector('.break-words');
-    let postContent = contentElement ? contentElement.innerText.trim() : '';
+
+    let postContent = '';
+    if (contentElement) {
+      // Garder le texte brut avec les retours à la ligne
+      postContent = contentElement.innerText.trim();
+      console.log('✅ Contenu extrait:', postContent.substring(0, 100) + '...');
+    }
 
     // Titre du post (premiers 100 caractères)
     const postTitle = postContent.substring(0, 100) + (postContent.length > 100 ? '...' : '');
@@ -1751,10 +1839,13 @@ function extractPostData(postElement) {
       }
     });
 
+    // Combiner nom et titre de l'auteur
+    const fullAuthor = authorTitle ? `${authorName}\n${authorTitle}` : authorName;
+
     return {
       postUrl,
       postTitle,
-      postAuthor: authorName,
+      postAuthor: fullAuthor,
       postAuthorImage: authorImage,
       postContent,
       postImages
