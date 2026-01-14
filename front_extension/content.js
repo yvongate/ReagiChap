@@ -856,10 +856,10 @@ function createSidePanel() {
 
       #reagichap-side-panel-container {
         position: fixed;
-        right: -350px;
+        right: -600px;
         top: 0;
         height: 100vh;
-        width: 350px;
+        width: 600px;
         background: white;
         box-shadow: -2px 0 20px rgba(0,0,0,0.3);
         z-index: 999999;
@@ -896,7 +896,48 @@ function createSidePanel() {
       }
 
       #reagichap-panel-content {
+        padding: 0;
+      }
+
+      .reagichap-tabs {
+        display: flex;
+        border-bottom: 2px solid #e0e0e0;
+        background: #f8f8f8;
+      }
+
+      .reagichap-tab {
+        flex: 1;
+        padding: 16px;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 600;
+        color: #666;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.2s;
+        background: none;
+        border: none;
+        border-bottom: 3px solid transparent;
+      }
+
+      .reagichap-tab:hover {
+        background: #f0f0f0;
+        color: #333;
+      }
+
+      .reagichap-tab.active {
+        color: #0073b1;
+        border-bottom-color: #0073b1;
+        background: white;
+      }
+
+      .reagichap-tab-content {
+        display: none;
         padding: 20px;
+      }
+
+      .reagichap-tab-content.active {
+        display: block;
       }
 
       .reagichap-auth-container {
@@ -1092,117 +1133,133 @@ function createSidePanel() {
       </div>
 
       <div id="reagichap-panel-content">
-        <p style="font-size: 14px; color: #666; margin-bottom: 15px;">
-          Commentaires LinkedIn générés par IA
-        </p>
+        <!-- Onglets de navigation -->
+        <div class="reagichap-tabs">
+          <button class="reagichap-tab active" data-tab="account">👤 Mon compte</button>
+          <button class="reagichap-tab" data-tab="posts">📑 Mes posts</button>
+        </div>
 
-        <!-- Section non connecté -->
-        <div id="reagichap-logged-out" class="reagichap-auth-container">
-          <button id="reagichap-login-btn" class="reagichap-login-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"></path>
-            </svg>
-            Se connecter avec LinkedIn
-          </button>
-          <p style="font-size: 12px; text-align: center; color: #999; margin-top: 10px;">
-            Connectez-vous pour utiliser Reagichap
+        <!-- Onglet Mon compte -->
+        <div class="reagichap-tab-content active" data-tab-content="account">
+          <p style="font-size: 14px; color: #666; margin-bottom: 15px;">
+            Commentaires LinkedIn générés par IA
           </p>
-        </div>
 
-        <!-- Section connecté -->
-        <div id="reagichap-logged-in" class="reagichap-auth-container reagichap-hidden">
-          <div class="reagichap-user-info">
-            <div class="reagichap-user-avatar" id="reagichap-user-avatar"></div>
-            <div class="reagichap-user-details">
-              <p class="reagichap-user-name" id="reagichap-user-name">-</p>
-              <p class="reagichap-user-plan">
-                Plan: <span class="reagichap-plan-badge" id="reagichap-user-plan">BETA</span>
-              </p>
-            </div>
-            <button id="reagichap-logout-btn" class="reagichap-logout-btn">
-              Déconnexion
+          <!-- Section non connecté -->
+          <div id="reagichap-logged-out" class="reagichap-auth-container">
+            <button id="reagichap-login-btn" class="reagichap-login-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"></path>
+              </svg>
+              Se connecter avec LinkedIn
             </button>
+            <p style="font-size: 12px; text-align: center; color: #999; margin-top: 10px;">
+              Connectez-vous pour utiliser Reagichap
+            </p>
           </div>
 
-          <div class="reagichap-quota-info" id="reagichap-quota-info">
-            <div class="reagichap-quota-card">
-              <div class="reagichap-quota-label">Commentaires aujourd'hui</div>
-              <div class="reagichap-quota-value">
-                <span id="reagichap-daily-comments-used">0</span>/<span id="reagichap-daily-comments-quota">10</span>
+          <!-- Section connecté -->
+          <div id="reagichap-logged-in" class="reagichap-auth-container reagichap-hidden">
+            <div class="reagichap-user-info">
+              <div class="reagichap-user-avatar" id="reagichap-user-avatar"></div>
+              <div class="reagichap-user-details">
+                <p class="reagichap-user-name" id="reagichap-user-name">-</p>
+                <p class="reagichap-user-plan">
+                  Plan: <span class="reagichap-plan-badge" id="reagichap-user-plan">BETA</span>
+                </p>
+              </div>
+              <button id="reagichap-logout-btn" class="reagichap-logout-btn">
+                Déconnexion
+              </button>
+            </div>
+
+            <div class="reagichap-quota-info" id="reagichap-quota-info">
+              <div class="reagichap-quota-card">
+                <div class="reagichap-quota-label">Commentaires aujourd'hui</div>
+                <div class="reagichap-quota-value">
+                  <span id="reagichap-daily-comments-used">0</span>/<span id="reagichap-daily-comments-quota">10</span>
+                </div>
+              </div>
+              <div class="reagichap-quota-card">
+                <div class="reagichap-quota-label">Régénérations aujourd'hui</div>
+                <div class="reagichap-quota-value">
+                  <span id="reagichap-daily-regen-used">0</span>/<span id="reagichap-daily-regen-quota">10</span>
+                </div>
+              </div>
+              <!-- Quotas mensuels (affichés seulement pour influenceur/pro) -->
+              <div class="reagichap-quota-card reagichap-hidden" id="reagichap-monthly-comments-card">
+                <div class="reagichap-quota-label">Commentaires ce mois</div>
+                <div class="reagichap-quota-value">
+                  <span id="reagichap-monthly-comments-used">0</span>/<span id="reagichap-monthly-comments-quota">1000</span>
+                </div>
+              </div>
+              <div class="reagichap-quota-card reagichap-hidden" id="reagichap-monthly-regen-card">
+                <div class="reagichap-quota-label">Régénérations ce mois</div>
+                <div class="reagichap-quota-value">
+                  <span id="reagichap-monthly-regen-used">0</span>/<span id="reagichap-monthly-regen-quota">1000</span>
+                </div>
               </div>
             </div>
-            <div class="reagichap-quota-card">
-              <div class="reagichap-quota-label">Régénérations aujourd'hui</div>
-              <div class="reagichap-quota-value">
-                <span id="reagichap-daily-regen-used">0</span>/<span id="reagichap-daily-regen-quota">10</span>
-              </div>
-            </div>
-            <!-- Quotas mensuels (affichés seulement pour influenceur/pro) -->
-            <div class="reagichap-quota-card reagichap-hidden" id="reagichap-monthly-comments-card">
-              <div class="reagichap-quota-label">Commentaires ce mois</div>
-              <div class="reagichap-quota-value">
-                <span id="reagichap-monthly-comments-used">0</span>/<span id="reagichap-monthly-comments-quota">1000</span>
-              </div>
-            </div>
-            <div class="reagichap-quota-card reagichap-hidden" id="reagichap-monthly-regen-card">
-              <div class="reagichap-quota-label">Régénérations ce mois</div>
-              <div class="reagichap-quota-value">
-                <span id="reagichap-monthly-regen-used">0</span>/<span id="reagichap-monthly-regen-quota">1000</span>
-              </div>
-            </div>
+          </div>
+
+          <div class="reagichap-status" id="reagichap-status">✅ Extension active</div>
+
+          <div class="reagichap-info">
+            <strong>Comment utiliser :</strong><br>
+            1. Connectez-vous avec LinkedIn<br>
+            2. Cliquez sur un post LinkedIn<br>
+            3. Cliquez sur le bouton orange 🧠<br>
+            4. Sélectionnez un commentaire
+          </div>
+
+          <!-- Section WhatsApp -->
+          <div class="reagichap-whatsapp-section">
+            <a
+              href="https://wa.me/2250777021954?text=Bonjour,%20j'utilise%20Reagichap%20et%20j'aimerais%20vous%20contacter"
+              target="_blank"
+              class="reagichap-whatsapp-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+              </svg>
+              Des retours à faire ?
+            </a>
           </div>
         </div>
 
-        <div class="reagichap-status" id="reagichap-status">✅ Extension active</div>
-
-        <div class="reagichap-info">
-          <strong>Comment utiliser :</strong><br>
-          1. Connectez-vous avec LinkedIn<br>
-          2. Cliquez sur un post LinkedIn<br>
-          3. Cliquez sur le bouton orange 🧠<br>
-          4. Sélectionnez un commentaire
-        </div>
-
-        <!-- Section Gérer les thèmes -->
-        <div id="reagichap-themes-section" class="reagichap-themes-section reagichap-hidden" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #eee;">
-          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">📚 Gérer mes thèmes</h3>
-          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-            <input
-              type="text"
-              id="reagichap-theme-input"
-              placeholder="Nom du thème (ex: Entrepreneuriat)"
-              style="flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;"
-            />
-            <button
-              id="reagichap-create-theme-btn"
-              style="padding: 8px 16px; background: #0073b1; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;">
-              Créer
-            </button>
+        <!-- Onglet Mes posts -->
+        <div class="reagichap-tab-content" data-tab-content="posts">
+          <!-- Section Gérer les thèmes -->
+          <div id="reagichap-themes-section" class="reagichap-themes-section reagichap-hidden">
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">📚 Gérer mes thèmes</h3>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+              <input
+                type="text"
+                id="reagichap-theme-input"
+                placeholder="Nom du thème (ex: Entrepreneuriat)"
+                style="flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;"
+              />
+              <button
+                id="reagichap-create-theme-btn"
+                style="padding: 8px 16px; background: #0073b1; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                Créer
+              </button>
+            </div>
+            <div id="reagichap-theme-message" style="font-size: 12px; margin-top: 8px;"></div>
           </div>
-          <div id="reagichap-theme-message" style="font-size: 12px; margin-top: 8px;"></div>
-        </div>
 
-        <!-- Section Posts sauvegardés -->
-        <div id="reagichap-saved-posts-section" class="reagichap-saved-posts-section reagichap-hidden" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #eee;">
-          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">📖 Mes posts sauvegardés</h3>
-          <div id="reagichap-saved-posts-list">
-            <div style="text-align: center; padding: 20px; color: #999; font-size: 14px;">
-              Chargement...
+          <!-- Section Posts sauvegardés -->
+          <div id="reagichap-saved-posts-section" class="reagichap-saved-posts-section reagichap-hidden" style="margin-top: 20px;">
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">📖 Mes posts sauvegardés</h3>
+            <div id="reagichap-saved-posts-list">
+              <div style="text-align: center; padding: 20px; color: #999; font-size: 14px;">
+                Chargement...
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Section WhatsApp -->
-        <div class="reagichap-whatsapp-section">
-          <a
-            href="https://wa.me/2250777021954?text=Bonjour,%20j'utilise%20Reagichap%20et%20j'aimerais%20vous%20contacter"
-            target="_blank"
-            class="reagichap-whatsapp-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-            </svg>
-            Des retours à faire ?
-          </a>
+          <div style="text-align: center; padding: 40px 20px; color: #999; font-size: 14px;">
+            <p>Connectez-vous pour voir vos posts sauvegardés</p>
+          </div>
         </div>
       </div>
     </div>
@@ -1221,6 +1278,24 @@ function createSidePanel() {
 
   closeBtn.addEventListener('click', () => {
     panel.classList.remove('open');
+  });
+
+  // Gestion des onglets
+  const tabs = document.querySelectorAll('.reagichap-tab');
+  const tabContents = document.querySelectorAll('.reagichap-tab-content');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const tabName = tab.getAttribute('data-tab');
+
+      // Retirer la classe active de tous les onglets et contenus
+      tabs.forEach(t => t.classList.remove('active'));
+      tabContents.forEach(tc => tc.classList.remove('active'));
+
+      // Ajouter la classe active à l'onglet cliqué et son contenu
+      tab.classList.add('active');
+      document.querySelector(`[data-tab-content="${tabName}"]`).classList.add('active');
+    });
   });
 
   // Initialiser l'état d'authentification
