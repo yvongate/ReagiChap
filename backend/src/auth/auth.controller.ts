@@ -181,17 +181,16 @@ export class AuthController {
                   // Vérifier si la fenêtre est toujours ouverte
                   if (!document.hidden) {
                     // Afficher un message alternatif
-                    document.querySelector('.container').innerHTML = `
-                      <div class="checkmark">✅</div>
-                      <h1>Authentification réussie !</h1>
-                      <p>Bienvenue ${user.name} 👋</p>
-                      <p style="margin-top: 20px; font-size: 18px; font-weight: bold;">
-                        Vous pouvez fermer cet onglet manuellement
-                      </p>
-                      <p style="margin-top: 10px; color: rgba(255,255,255,0.8);">
-                        (Appuyez sur Ctrl+W ou ⌘+W, ou fermez l'onglet)
-                      </p>
-                    `;
+                    document.querySelector('.container').innerHTML =
+                      '<div class="checkmark">✅</div>' +
+                      '<h1>Authentification réussie !</h1>' +
+                      '<p>Bienvenue ' + authData.user.name + ' 👋</p>' +
+                      '<p style="margin-top: 20px; font-size: 18px; font-weight: bold;">' +
+                        'Vous pouvez fermer cet onglet manuellement' +
+                      '</p>' +
+                      '<p style="margin-top: 10px; color: rgba(255,255,255,0.8);">' +
+                        '(Appuyez sur Ctrl+W ou ⌘+W, ou fermez l\\'onglet)' +
+                      '</p>';
                   }
                 }, 500);
               }
