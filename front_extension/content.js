@@ -167,6 +167,163 @@ styleElement.textContent = `
     box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4) !important;
   }
   .ai-brain-button svg { color: white; width: 16px !important; height: 16px !important; }
+
+  /* Bouton Bookmark pour sauvegarder les posts */
+  .reagichap-bookmark-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px !important;
+    cursor: pointer !important;
+    border: none !important;
+    background: transparent !important;
+    transition: all 0.2s ease !important;
+    color: rgba(0, 0, 0, 0.6) !important;
+  }
+  .reagichap-bookmark-button:hover {
+    background-color: rgba(0, 0, 0, 0.08) !important;
+    border-radius: 4px !important;
+  }
+  .reagichap-bookmark-button.saved {
+    color: #0073b1 !important;
+  }
+  .reagichap-bookmark-button svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  /* Modal de sélection de thème */
+  .reagichap-theme-modal {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    background: white !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+    z-index: 999999 !important;
+    width: 400px !important;
+    max-width: 90vw !important;
+    max-height: 80vh !important;
+    overflow-y: auto !important;
+    padding: 24px !important;
+  }
+  .reagichap-modal-overlay {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: rgba(0, 0, 0, 0.5) !important;
+    z-index: 999998 !important;
+  }
+  .reagichap-modal-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 20px !important;
+  }
+  .reagichap-modal-title {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    color: #333 !important;
+  }
+  .reagichap-modal-close {
+    background: transparent !important;
+    border: none !important;
+    font-size: 24px !important;
+    cursor: pointer !important;
+    color: #666 !important;
+    padding: 0 !important;
+    width: 32px !important;
+    height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 50% !important;
+  }
+  .reagichap-modal-close:hover {
+    background: rgba(0, 0, 0, 0.05) !important;
+  }
+  .reagichap-theme-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .reagichap-theme-item {
+    padding: 12px 16px !important;
+    border: 1px solid #e0e0e0 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  .reagichap-theme-item:hover {
+    background: #f5f5f5 !important;
+    border-color: #0073b1 !important;
+  }
+  .reagichap-theme-item.selected {
+    background: #e7f3ff !important;
+    border-color: #0073b1 !important;
+  }
+  .reagichap-theme-name {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    color: #333 !important;
+  }
+  .reagichap-theme-count {
+    font-size: 12px !important;
+    color: #666 !important;
+  }
+  .reagichap-modal-actions {
+    display: flex !important;
+    gap: 12px !important;
+    margin-top: 20px !important;
+  }
+  .reagichap-modal-btn {
+    flex: 1 !important;
+    padding: 10px 16px !important;
+    border-radius: 8px !important;
+    border: none !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+  }
+  .reagichap-modal-btn-primary {
+    background: #0073b1 !important;
+    color: white !important;
+  }
+  .reagichap-modal-btn-primary:hover {
+    background: #005885 !important;
+  }
+  .reagichap-modal-btn-primary:disabled {
+    background: #ccc !important;
+    cursor: not-allowed !important;
+  }
+  .reagichap-modal-btn-secondary {
+    background: #f5f5f5 !important;
+    color: #333 !important;
+  }
+  .reagichap-modal-btn-secondary:hover {
+    background: #e0e0e0 !important;
+  }
+  .reagichap-modal-loading {
+    text-align: center !important;
+    padding: 20px !important;
+    color: #666 !important;
+  }
+  .reagichap-modal-error {
+    background: #ffebee !important;
+    color: #c62828 !important;
+    padding: 12px !important;
+    border-radius: 8px !important;
+    margin-bottom: 16px !important;
+    font-size: 14px !important;
+  }
+
   .ai-refresh-button {
     background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
     color: white !important;
@@ -638,7 +795,17 @@ const escapeHtml = (text) => {
 // PANNEAU LATÉRAL EXTENSIBLE
 // ========================================
 
-const BACKEND_URL = 'https://api.reagichap.app';
+const BACKEND_URL = 'https://api.reagichap.app'; // Production
+// const BACKEND_URL = 'http://localhost:3000'; // Développement local
+
+// Fonction utilitaire pour récupérer le token
+function getStoredToken() {
+  return new Promise((resolve) => {
+    chrome.storage.local.get(['token'], ({ token }) => {
+      resolve(token || null);
+    });
+  });
+}
 
 // Créer le panneau latéral
 function createSidePanel() {
@@ -996,6 +1163,35 @@ function createSidePanel() {
           4. Sélectionnez un commentaire
         </div>
 
+        <!-- Section Gérer les thèmes -->
+        <div id="reagichap-themes-section" class="reagichap-themes-section reagichap-hidden" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #eee;">
+          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">📚 Gérer mes thèmes</h3>
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <input
+              type="text"
+              id="reagichap-theme-input"
+              placeholder="Nom du thème (ex: Entrepreneuriat)"
+              style="flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;"
+            />
+            <button
+              id="reagichap-create-theme-btn"
+              style="padding: 8px 16px; background: #0073b1; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+              Créer
+            </button>
+          </div>
+          <div id="reagichap-theme-message" style="font-size: 12px; margin-top: 8px;"></div>
+        </div>
+
+        <!-- Section Posts sauvegardés -->
+        <div id="reagichap-saved-posts-section" class="reagichap-saved-posts-section reagichap-hidden" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #eee;">
+          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">📖 Mes posts sauvegardés</h3>
+          <div id="reagichap-saved-posts-list">
+            <div style="text-align: center; padding: 20px; color: #999; font-size: 14px;">
+              Chargement...
+            </div>
+          </div>
+        </div>
+
         <!-- Section WhatsApp -->
         <div class="reagichap-whatsapp-section">
           <a
@@ -1116,7 +1312,304 @@ async function updateAuthStatus() {
     } catch (error) {
       console.error('Erreur lors de la récupération des quotas:', error);
     }
+
+    // Afficher les sections de thèmes et posts sauvegardés
+    const themesSection = document.getElementById('reagichap-themes-section');
+    const savedPostsSection = document.getElementById('reagichap-saved-posts-section');
+
+    if (themesSection) themesSection.classList.remove('reagichap-hidden');
+    if (savedPostsSection) savedPostsSection.classList.remove('reagichap-hidden');
+
+    // Charger les thèmes et posts sauvegardés
+    await loadSavedPostsData();
   });
+}
+
+// Charger les données des posts sauvegardés
+async function loadSavedPostsData() {
+  const token = await getStoredToken();
+  if (!token) return;
+
+  try {
+    const response = await fetch(`${BACKEND_URL}/saved-posts/themes`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Erreur lors du chargement des thèmes');
+    }
+
+    const themes = await response.json();
+    displaySavedPosts(themes);
+
+    // Event listener pour créer un thème
+    const createThemeBtn = document.getElementById('reagichap-create-theme-btn');
+    const themeInput = document.getElementById('reagichap-theme-input');
+    const themeMessage = document.getElementById('reagichap-theme-message');
+
+    if (createThemeBtn && !createThemeBtn.hasAttribute('data-listener')) {
+      createThemeBtn.setAttribute('data-listener', 'true');
+      createThemeBtn.addEventListener('click', async () => {
+        const themeName = themeInput.value.trim();
+
+        if (!themeName) {
+          themeMessage.innerHTML = '<span style="color: #c62828;">❌ Veuillez entrer un nom de thème</span>';
+          return;
+        }
+
+        createThemeBtn.disabled = true;
+        createThemeBtn.textContent = 'Création...';
+        themeMessage.textContent = '';
+
+        try {
+          const createResponse = await fetch(`${backendUrl}/saved-posts/themes`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name: themeName })
+          });
+
+          if (!createResponse.ok) {
+            const error = await createResponse.json();
+            throw new Error(error.message || 'Erreur lors de la création');
+          }
+
+          themeInput.value = '';
+          themeMessage.innerHTML = '<span style="color: #2e7d32;">✅ Thème créé avec succès !</span>';
+
+          // Recharger la liste
+          await loadSavedPostsData();
+
+          setTimeout(() => {
+            themeMessage.textContent = '';
+          }, 3000);
+        } catch (error) {
+          themeMessage.innerHTML = `<span style="color: #c62828;">❌ ${error.message}</span>`;
+        } finally {
+          createThemeBtn.disabled = false;
+          createThemeBtn.textContent = 'Créer';
+        }
+      });
+    }
+
+  } catch (error) {
+    console.error('Erreur chargement posts sauvegardés:', error);
+    const savedPostsList = document.getElementById('reagichap-saved-posts-list');
+    if (savedPostsList) {
+      savedPostsList.innerHTML = `
+        <div style="text-align: center; padding: 20px; color: #c62828; font-size: 14px;">
+          Erreur lors du chargement
+        </div>
+      `;
+    }
+  }
+}
+
+// Afficher les posts sauvegardés avec accordéon
+function displaySavedPosts(themes) {
+  const savedPostsList = document.getElementById('reagichap-saved-posts-list');
+
+  if (!savedPostsList) return;
+
+  if (themes.length === 0) {
+    savedPostsList.innerHTML = `
+      <div style="text-align: center; padding: 20px; color: #999; font-size: 14px;">
+        Aucun thème créé.<br>Créez un thème ci-dessus pour commencer à sauvegarder des posts.
+      </div>
+    `;
+    return;
+  }
+
+  savedPostsList.innerHTML = themes.map((theme, index) => `
+    <div class="reagichap-theme-accordion" data-theme-id="${theme.id}" style="margin-bottom: 12px;">
+      <div class="reagichap-theme-header" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f5f5f5; border-radius: 8px; cursor: pointer;">
+        <div>
+          <span style="font-weight: 600; font-size: 14px;">${theme.name}</span>
+          <span style="margin-left: 8px; color: #666; font-size: 12px;">(${theme.postsCount} posts)</span>
+        </div>
+        <span class="reagichap-accordion-icon" style="font-size: 18px;">▶</span>
+      </div>
+      <div class="reagichap-theme-posts" style="display: none; padding: 12px 0; max-height: 400px; overflow-y: auto;">
+        <div style="text-align: center; padding: 20px; color: #999; font-size: 14px;">
+          Chargement...
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Event listeners pour l'accordéon
+  savedPostsList.querySelectorAll('.reagichap-theme-header').forEach((header) => {
+    header.addEventListener('click', async () => {
+      const accordion = header.closest('.reagichap-theme-accordion');
+      const postsContainer = accordion.querySelector('.reagichap-theme-posts');
+      const icon = header.querySelector('.reagichap-accordion-icon');
+      const themeId = accordion.getAttribute('data-theme-id');
+
+      if (postsContainer.style.display === 'none') {
+        // Ouvrir et charger les posts
+        postsContainer.style.display = 'block';
+        icon.textContent = '▼';
+
+        // Charger les posts de ce thème
+        await loadThemePosts(themeId, postsContainer);
+      } else {
+        // Fermer
+        postsContainer.style.display = 'none';
+        icon.textContent = '▶';
+      }
+    });
+  });
+}
+
+// Charger les posts d'un thème spécifique
+async function loadThemePosts(themeId, container) {
+  const token = await getStoredToken();
+  if (!token) return;
+
+  try {
+    const response = await fetch(`${BACKEND_URL}/saved-posts/themes/${themeId}/posts`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Erreur lors du chargement des posts');
+    }
+
+    const posts = await response.json();
+
+    if (posts.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 20px; color: #999; font-size: 14px;">
+          Aucun post sauvegardé dans ce thème
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = posts.map(post => {
+      const shortContent = post.postContent.substring(0, 200);
+      const hasMore = post.postContent.length > 200;
+
+      return `
+        <div class="reagichap-saved-post" style="padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s;" data-post-url="${post.postUrl}">
+          <div style="display: flex; gap: 12px; align-items: start;">
+            ${post.postAuthorImage ? `
+              <img src="${post.postAuthorImage}" alt="${post.postAuthor}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+            ` : `
+              <div style="width: 40px; height: 40px; border-radius: 50%; background: #0073b1; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px;">
+                ${post.postAuthor.charAt(0).toUpperCase()}
+              </div>
+            `}
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">${post.postAuthor}</div>
+              <div style="font-size: 12px; color: #666; margin-bottom: 8px;">
+                ${new Date(post.savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
+              </div>
+              <div class="post-content-preview" style="font-size: 13px; color: #333; line-height: 1.4; word-wrap: break-word;">
+                ${shortContent}${hasMore ? '...' : ''}
+              </div>
+              ${hasMore ? `
+                <button class="reagichap-see-more-btn" style="background: none; border: none; color: #0073b1; font-size: 12px; cursor: pointer; padding: 4px 0; margin-top: 4px; font-weight: 600;">
+                  voir plus
+                </button>
+                <div class="post-content-full" style="display: none; font-size: 13px; color: #333; line-height: 1.4; margin-top: 8px; word-wrap: break-word;">
+                  ${post.postContent}
+                </div>
+              ` : ''}
+              ${post.postImages && post.postImages.length > 0 ? `
+                <div style="margin-top: 8px;">
+                  ${post.postImages.slice(0, 1).map(img => `
+                    <img src="${img}" alt="Image du post" style="max-width: 100%; border-radius: 4px;">
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+            <button class="reagichap-delete-post-btn" data-post-id="${post.id}" style="background: #ffebee; border: none; color: #c62828; border-radius: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer; flex-shrink: 0;">
+              ✕
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Event listeners pour "voir plus"
+    container.querySelectorAll('.reagichap-see-more-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const savedPost = btn.closest('.reagichap-saved-post');
+        const preview = savedPost.querySelector('.post-content-preview');
+        const full = savedPost.querySelector('.post-content-full');
+
+        preview.style.display = 'none';
+        full.style.display = 'block';
+        btn.style.display = 'none';
+      });
+    });
+
+    // Event listeners pour ouvrir le post LinkedIn
+    container.querySelectorAll('.reagichap-saved-post').forEach(postEl => {
+      postEl.addEventListener('click', (e) => {
+        // Ne pas ouvrir si on clique sur le bouton supprimer ou voir plus
+        if (e.target.classList.contains('reagichap-delete-post-btn') ||
+            e.target.classList.contains('reagichap-see-more-btn')) {
+          return;
+        }
+        const postUrl = postEl.getAttribute('data-post-url');
+        window.open(postUrl, '_blank');
+      });
+    });
+
+    // Event listeners pour supprimer un post
+    container.querySelectorAll('.reagichap-delete-post-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const postId = btn.getAttribute('data-post-id');
+
+        if (!confirm('Voulez-vous vraiment supprimer ce post sauvegardé ?')) {
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '...';
+
+        try {
+          const token = await getStoredToken();
+
+          const response = await fetch(`${BACKEND_URL}/saved-posts/posts/${postId}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+
+          if (!response.ok) {
+            throw new Error('Erreur lors de la suppression');
+          }
+
+          // Recharger la liste complète
+          await loadSavedPostsData();
+          showNotification('Post supprimé avec succès');
+        } catch (error) {
+          alert(`Erreur: ${error.message}`);
+          btn.disabled = false;
+          btn.textContent = '✕';
+        }
+      });
+    });
+
+  } catch (error) {
+    container.innerHTML = `
+      <div style="text-align: center; padding: 20px; color: #c62828; font-size: 14px;">
+        Erreur lors du chargement
+      </div>
+    `;
+  }
 }
 
 // Écouter les messages du background (notifications de quota)
@@ -1144,6 +1637,352 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 // Créer le panneau au chargement de la page
 if (window.location.hostname === 'www.linkedin.com') {
   createSidePanel();
+}
+
+// ========================================
+// FONCTIONNALITÉ BOOKMARK - SAUVEGARDER LES POSTS
+// ========================================
+
+// Observer les posts LinkedIn pour ajouter les boutons bookmark
+const postsObserver = new MutationObserver(() => {
+  // Trouver tous les posts LinkedIn
+  const posts = document.querySelectorAll('.feed-shared-update-v2, .feed-shared-update');
+
+  posts.forEach((post) => {
+    // Vérifier si le bookmark n'est pas déjà ajouté
+    if (post.hasAttribute('data-reagichap-bookmark')) {
+      return;
+    }
+
+    post.setAttribute('data-reagichap-bookmark', 'true');
+
+    // Trouver la barre d'actions (boutons J'aime, Commenter, etc.)
+    const actionsBar = post.querySelector('.feed-shared-social-action-bar');
+
+    if (actionsBar) {
+      addBookmarkButton(actionsBar, post);
+    }
+  });
+});
+
+// Démarrer l'observation des posts
+postsObserver.observe(document.body, { childList: true, subtree: true });
+
+// Fonction pour ajouter le bouton bookmark
+function addBookmarkButton(actionsBar, post) {
+  // Créer le bouton bookmark
+  const bookmarkBtn = document.createElement('button');
+  bookmarkBtn.className = 'reagichap-bookmark-button';
+  bookmarkBtn.setAttribute('aria-label', 'Enregistrer le post');
+  bookmarkBtn.setAttribute('data-post-element', 'bookmark');
+
+  // Icône bookmark (vide par défaut)
+  bookmarkBtn.innerHTML = `
+    <svg class="bookmark-icon-outline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <svg class="bookmark-icon-filled" style="display: none;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+    </svg>
+  `;
+
+  // Vérifier si le post est déjà sauvegardé
+  checkIfPostSaved(post, bookmarkBtn);
+
+  // Event listener pour ouvrir la modal
+  bookmarkBtn.addEventListener('click', async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Extraire les données du post
+    const postData = extractPostData(post);
+
+    if (!postData) {
+      console.error('❌ Impossible d\'extraire les données du post');
+      return;
+    }
+
+    // Ouvrir la modal de sélection de thème
+    await openThemeSelectionModal(postData, bookmarkBtn);
+  });
+
+  // Ajouter le bouton à la fin de la barre d'actions
+  actionsBar.appendChild(bookmarkBtn);
+}
+
+// Fonction pour extraire les données d'un post LinkedIn
+function extractPostData(postElement) {
+  try {
+    // URL du post
+    const postLink = postElement.querySelector('a[href*="/feed/update/"]') ||
+                     postElement.querySelector('a[data-control-name="background_details_click"]');
+    const postUrl = postLink ? postLink.href : null;
+
+    if (!postUrl) {
+      console.error('❌ URL du post introuvable');
+      return null;
+    }
+
+    // Auteur du post
+    const authorElement = postElement.querySelector('.update-components-actor__name') ||
+                         postElement.querySelector('.feed-shared-actor__name');
+    const authorName = authorElement ? authorElement.innerText.trim() : 'Auteur inconnu';
+
+    // Image de profil de l'auteur
+    const authorImageElement = postElement.querySelector('.update-components-actor__image') ||
+                              postElement.querySelector('.feed-shared-actor__avatar-image');
+    const authorImage = authorImageElement ? authorImageElement.src : null;
+
+    // Contenu du post
+    const contentElement = postElement.querySelector('.feed-shared-update-v2__description') ||
+                          postElement.querySelector('.feed-shared-text__text-view') ||
+                          postElement.querySelector('.break-words');
+    let postContent = contentElement ? contentElement.innerText.trim() : '';
+
+    // Titre du post (premiers 100 caractères)
+    const postTitle = postContent.substring(0, 100) + (postContent.length > 100 ? '...' : '');
+
+    // Images du post
+    const postImages = [];
+    const imageElements = postElement.querySelectorAll('.feed-shared-image__image, .feed-shared-image__container img');
+    imageElements.forEach((img) => {
+      if (img.src && !img.src.includes('data:image')) {
+        postImages.push(img.src);
+      }
+    });
+
+    return {
+      postUrl,
+      postTitle,
+      postAuthor: authorName,
+      postAuthorImage: authorImage,
+      postContent,
+      postImages
+    };
+  } catch (error) {
+    console.error('❌ Erreur extraction données post:', error);
+    return null;
+  }
+}
+
+// Fonction pour vérifier si un post est déjà sauvegardé
+async function checkIfPostSaved(postElement, bookmarkBtn) {
+  try {
+    const postLink = postElement.querySelector('a[href*="/feed/update/"]');
+    if (!postLink) return;
+
+    const postUrl = encodeURIComponent(postLink.href);
+    const token = await getStoredToken();
+
+    if (!token) return;
+
+    const response = await fetch(`${BACKEND_URL}/saved-posts/check/${postUrl}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      if (data.isSaved) {
+        // Marquer comme sauvegardé
+        bookmarkBtn.classList.add('saved');
+        bookmarkBtn.querySelector('.bookmark-icon-outline').style.display = 'none';
+        bookmarkBtn.querySelector('.bookmark-icon-filled').style.display = 'block';
+      }
+    }
+  } catch (error) {
+    // Silencieux - l'utilisateur n'est peut-être pas connecté
+  }
+}
+
+// Fonction pour ouvrir la modal de sélection de thème
+async function openThemeSelectionModal(postData, bookmarkBtn) {
+  // Créer l'overlay
+  const overlay = document.createElement('div');
+  overlay.className = 'reagichap-modal-overlay';
+
+  // Créer la modal
+  const modal = document.createElement('div');
+  modal.className = 'reagichap-theme-modal';
+  modal.innerHTML = `
+    <div class="reagichap-modal-header">
+      <div class="reagichap-modal-title">Enregistrer dans quel thème ?</div>
+      <button class="reagichap-modal-close">×</button>
+    </div>
+    <div class="reagichap-modal-loading">
+      Chargement des thèmes...
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  document.body.appendChild(modal);
+
+  // Fermer au clic sur overlay ou bouton close
+  const closeModal = () => {
+    overlay.remove();
+    modal.remove();
+  };
+
+  overlay.addEventListener('click', closeModal);
+  modal.querySelector('.reagichap-modal-close').addEventListener('click', closeModal);
+
+  // Charger les thèmes
+  try {
+    const token = await getStoredToken();
+
+    if (!token) {
+      modal.querySelector('.reagichap-modal-loading').innerHTML = `
+        <div class="reagichap-modal-error">
+          Vous devez être connecté pour sauvegarder des posts
+        </div>
+        <button class="reagichap-modal-btn reagichap-modal-btn-primary" onclick="this.closest('.reagichap-theme-modal').previousElementSibling.click()">
+          OK
+        </button>
+      `;
+      return;
+    }
+
+    const response = await fetch(`${BACKEND_URL}/saved-posts/themes`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Erreur lors du chargement des thèmes');
+    }
+
+    const themes = await response.json();
+
+    if (themes.length === 0) {
+      modal.querySelector('.reagichap-modal-loading').innerHTML = `
+        <div class="reagichap-modal-error">
+          Aucun thème créé. Créez d'abord un thème dans le panneau Reagichap.
+        </div>
+        <button class="reagichap-modal-btn reagichap-modal-btn-primary" onclick="this.closest('.reagichap-theme-modal').previousElementSibling.click()">
+          OK
+        </button>
+      `;
+      return;
+    }
+
+    // Afficher la liste des thèmes
+    let selectedThemeId = null;
+
+    modal.querySelector('.reagichap-modal-loading').outerHTML = `
+      <div class="reagichap-theme-list">
+        ${themes.map(theme => `
+          <div class="reagichap-theme-item" data-theme-id="${theme.id}">
+            <div class="reagichap-theme-name">${theme.name}</div>
+            <div class="reagichap-theme-count">${theme.postsCount} posts</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="reagichap-modal-actions">
+        <button class="reagichap-modal-btn reagichap-modal-btn-secondary" data-action="cancel">
+          Annuler
+        </button>
+        <button class="reagichap-modal-btn reagichap-modal-btn-primary" data-action="save" disabled>
+          Enregistrer
+        </button>
+      </div>
+    `;
+
+    // Gestion de la sélection de thème
+    const themeItems = modal.querySelectorAll('.reagichap-theme-item');
+    const saveBtn = modal.querySelector('[data-action="save"]');
+    const cancelBtn = modal.querySelector('[data-action="cancel"]');
+
+    themeItems.forEach(item => {
+      item.addEventListener('click', () => {
+        themeItems.forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
+        selectedThemeId = item.getAttribute('data-theme-id');
+        saveBtn.disabled = false;
+      });
+    });
+
+    cancelBtn.addEventListener('click', closeModal);
+
+    saveBtn.addEventListener('click', async () => {
+      if (!selectedThemeId) return;
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Enregistrement...';
+
+      try {
+        const saveResponse = await fetch(`${backendUrl}/saved-posts/posts`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            themeId: selectedThemeId,
+            ...postData
+          })
+        });
+
+        if (!saveResponse.ok) {
+          const error = await saveResponse.json();
+          throw new Error(error.message || 'Erreur lors de la sauvegarde');
+        }
+
+        // Marquer le bookmark comme sauvegardé
+        bookmarkBtn.classList.add('saved');
+        bookmarkBtn.querySelector('.bookmark-icon-outline').style.display = 'none';
+        bookmarkBtn.querySelector('.bookmark-icon-filled').style.display = 'block';
+
+        closeModal();
+
+        // Afficher une confirmation
+        showNotification('Post enregistré avec succès !');
+      } catch (error) {
+        modal.querySelector('.reagichap-modal-actions').insertAdjacentHTML('beforebegin', `
+          <div class="reagichap-modal-error">${error.message}</div>
+        `);
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Enregistrer';
+      }
+    });
+
+  } catch (error) {
+    modal.querySelector('.reagichap-modal-loading').innerHTML = `
+      <div class="reagichap-modal-error">
+        Erreur lors du chargement des thèmes: ${error.message}
+      </div>
+      <button class="reagichap-modal-btn reagichap-modal-btn-primary" onclick="this.closest('.reagichap-theme-modal').previousElementSibling.click()">
+        OK
+      </button>
+    `;
+  }
+}
+
+// Fonction pour afficher une notification
+function showNotification(message) {
+  const notification = document.createElement('div');
+  notification.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #0073b1;
+    color: white;
+    padding: 16px 24px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 999999;
+    font-size: 14px;
+    font-weight: 500;
+    animation: slideIn 0.3s ease;
+  `;
+  notification.textContent = message;
+  document.body.appendChild(notification);
+
+  setTimeout(() => {
+    notification.style.animation = 'slideOut 0.3s ease';
+    setTimeout(() => notification.remove(), 300);
+  }, 3000);
 }
 
 console.log('✅ Extension initialisée et observateur démarré');

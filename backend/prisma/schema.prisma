@@ -8,16 +8,18 @@ datasource db {
 }
 
 model User {
-  id                  String    @id @default(uuid())
-  linkedinId          String    @unique
-  email               String    @unique
+  id                  String           @id @default(uuid())
+  linkedinId          String           @unique
+  email               String           @unique
   name                String?
   picture             String?
-  plan                String    @default("beta")
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  plan                String           @default("beta")
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
   influencerExpiresAt DateTime?
   comments            Comment[]
+  savedPostThemes     SavedPostTheme[]
+  savedPosts          SavedPost[]
   usage               Usage?
 
   @@map("users")
@@ -55,4 +57,36 @@ model Comment {
   @@index([userId])
   @@index([createdAt])
   @@map("comments")
+}
+
+model SavedPostTheme {
+  id         String      @id @default(uuid())
+  userId     String
+  name       String
+  createdAt  DateTime    @default(now())
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  savedPosts SavedPost[]
+
+  @@index([userId])
+  @@map("saved_post_themes")
+}
+
+model SavedPost {
+  id              String         @id @default(uuid())
+  themeId         String
+  userId          String
+  postUrl         String
+  postTitle       String?
+  postAuthor      String
+  postAuthorImage String?
+  postContent     String
+  postImages      String[]
+  savedAt         DateTime       @default(now())
+  theme           SavedPostTheme @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([themeId])
+  @@index([postUrl])
+  @@map("saved_posts")
 }
