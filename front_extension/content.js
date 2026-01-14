@@ -138,6 +138,15 @@ function showWelcomeBanner() {
 // STYLES DE L'EXTENSION
 // ========================================
 
+// Icônes SVG style Lucide React
+const ICONS = {
+  user: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  fileText: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>',
+  trash: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  chevronRight: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  x: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+};
+
 // Injecter les styles directement dans la page
 const styleElement = document.createElement('style');
 styleElement.textContent = `
@@ -917,7 +926,16 @@ function createSidePanel() {
         transition: all 0.2s;
         background: none;
         border: none;
-        border-bottom: 3px solid transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .reagichap-tab svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 2;
       }
 
       .reagichap-tab:hover {
@@ -1135,8 +1153,8 @@ function createSidePanel() {
       <div id="reagichap-panel-content">
         <!-- Onglets de navigation -->
         <div class="reagichap-tabs">
-          <button class="reagichap-tab active" data-tab="account">👤 Mon compte</button>
-          <button class="reagichap-tab" data-tab="posts">📑 Mes posts</button>
+          <button class="reagichap-tab active" data-tab="account">${ICONS.user} Mon compte</button>
+          <button class="reagichap-tab" data-tab="posts">${ICONS.fileText} Mes posts</button>
         </div>
 
         <!-- Onglet Mon compte -->
@@ -1509,10 +1527,10 @@ function displaySavedPosts(themes) {
           <span style="margin-left: 8px; color: #666; font-size: 12px;">(${theme.postsCount} posts)</span>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-          <button class="reagichap-delete-theme-btn" data-theme-id="${theme.id}" style="background: none; border: none; color: #c62828; font-size: 14px; cursor: pointer; padding: 4px; display: flex; align-items: center;" title="Supprimer le thème">
-            🗑️
+          <button class="reagichap-delete-theme-btn" data-theme-id="${theme.id}" style="background: none; border: none; color: #c62828; cursor: pointer; padding: 4px; display: flex; align-items: center;" title="Supprimer le thème">
+            ${ICONS.trash}
           </button>
-          <span class="reagichap-accordion-icon" style="font-size: 18px; cursor: pointer;">▶</span>
+          <span class="reagichap-accordion-icon" style="cursor: pointer; display: flex; align-items: center;">${ICONS.chevronRight}</span>
         </div>
       </div>
       <div class="reagichap-theme-posts" style="display: none; padding: 12px 0; max-height: 400px; overflow-y: auto;">
@@ -1539,14 +1557,16 @@ function displaySavedPosts(themes) {
       if (postsContainer.style.display === 'none') {
         // Ouvrir et charger les posts
         postsContainer.style.display = 'block';
-        icon.textContent = '▼';
+        icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+        icon.style.transform = 'rotate(0deg)';
 
         // Charger les posts de ce thème
         await loadThemePosts(themeId, postsContainer);
       } else {
         // Fermer
         postsContainer.style.display = 'none';
-        icon.textContent = '▶';
+        icon.innerHTML = ICONS.chevronRight;
+        icon.style.transform = 'rotate(0deg)';
       }
     });
   });
@@ -1563,7 +1583,7 @@ function displaySavedPosts(themes) {
       }
 
       btn.disabled = true;
-      btn.textContent = '⏳';
+      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 
       try {
         const token = await getStoredToken();
@@ -1584,7 +1604,7 @@ function displaySavedPosts(themes) {
       } catch (error) {
         alert(`Erreur: ${error.message}`);
         btn.disabled = false;
-        btn.textContent = '🗑️';
+        btn.innerHTML = ICONS.trash;
       }
     });
   });
@@ -1650,8 +1670,8 @@ async function loadThemePosts(themeId, container) {
                 ${new Date(post.savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
               </div>
             </div>
-            <button class="reagichap-delete-post-btn" data-post-id="${post.id}" style="background: none; border: none; color: #999; font-size: 16px; cursor: pointer; padding: 4px;">
-              ✕
+            <button class="reagichap-delete-post-btn" data-post-id="${post.id}" style="background: none; border: none; color: #999; cursor: pointer; padding: 4px; display: flex; align-items: center;">
+              ${ICONS.x}
             </button>
           </div>
 
@@ -1749,7 +1769,7 @@ async function loadThemePosts(themeId, container) {
         }
 
         btn.disabled = true;
-        btn.textContent = '...';
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 
         try {
           const token = await getStoredToken();
@@ -1771,7 +1791,7 @@ async function loadThemePosts(themeId, container) {
         } catch (error) {
           alert(`Erreur: ${error.message}`);
           btn.disabled = false;
-          btn.textContent = '✕';
+          btn.innerHTML = ICONS.x;
         }
       });
     });
