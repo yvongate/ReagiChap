@@ -2267,10 +2267,22 @@ async function openThemeSelectionModal(postData, bookmarkBtn) {
         <div class="reagichap-modal-error">
           Vous devez être connecté pour sauvegarder des posts
         </div>
-        <button class="reagichap-modal-btn reagichap-modal-btn-primary" onclick="this.closest('.reagichap-theme-modal').previousElementSibling.click()">
+        <button class="reagichap-modal-btn reagichap-modal-btn-primary reagichap-close-modal-btn">
           OK
         </button>
       `;
+
+      // Ajouter event listener pour fermer la modal
+      const closeBtn = modal.querySelector('.reagichap-close-modal-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          const modalOverlay = document.querySelector('.reagichap-theme-modal');
+          if (modalOverlay) {
+            modalOverlay.previousElementSibling?.click();
+          }
+        });
+      }
+
       return;
     }
 
@@ -2291,10 +2303,22 @@ async function openThemeSelectionModal(postData, bookmarkBtn) {
         <div class="reagichap-modal-error">
           Aucun thème créé. Créez d'abord un thème dans le panneau Reagichap.
         </div>
-        <button class="reagichap-modal-btn reagichap-modal-btn-primary" onclick="this.closest('.reagichap-theme-modal').previousElementSibling.click()">
+        <button class="reagichap-modal-btn reagichap-modal-btn-primary reagichap-close-modal-btn">
           OK
         </button>
       `;
+
+      // Ajouter event listener pour fermer la modal
+      const closeBtn = modal.querySelector('.reagichap-close-modal-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          const modalOverlay = document.querySelector('.reagichap-theme-modal');
+          if (modalOverlay) {
+            modalOverlay.previousElementSibling?.click();
+          }
+        });
+      }
+
       return;
     }
 
@@ -2386,10 +2410,21 @@ async function openThemeSelectionModal(postData, bookmarkBtn) {
       <div class="reagichap-modal-error">
         Erreur lors du chargement des thèmes: ${error.message}
       </div>
-      <button class="reagichap-modal-btn reagichap-modal-btn-primary" onclick="this.closest('.reagichap-theme-modal').previousElementSibling.click()">
+      <button class="reagichap-modal-btn reagichap-modal-btn-primary reagichap-close-modal-btn">
         OK
       </button>
     `;
+
+    // Ajouter event listener pour fermer la modal
+    const closeBtn = modal.querySelector('.reagichap-close-modal-btn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        const modalOverlay = document.querySelector('.reagichap-theme-modal');
+        if (modalOverlay) {
+          modalOverlay.previousElementSibling?.click();
+        }
+      });
+    }
   }
 }
 
