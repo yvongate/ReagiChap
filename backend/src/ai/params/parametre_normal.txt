@@ -1,4 +1,4 @@
-model: meta-llama/Llama-3.3-70B-Instruct-Turbo,
+model: deepseek-ai/DeepSeek-V3.1,
   temperature: 1.0,           // ⬆️ Créativité pour ton naturel
   top_p: 0.95,               // ⬆️ Variété dans le vocabulaire
   frequency_penalty: 1.3,    // ⬆️ Pénalise les répétitions (équilibre qualité/diversité)
