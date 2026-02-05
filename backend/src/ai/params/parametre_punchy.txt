@@ -1,4 +1,4 @@
-model: deepseek-ai/DeepSeek-V3.1,
+model: moonshotai/Kimi-K2.5,
   temperature: 0.9,          // ⬆️ Créatif mais contrôlé pour rester court
   top_p: 0.9,                // Équilibré
   frequency_penalty: 1.4,    // ⬆️ Pénalise répétitions, encourage originalité
